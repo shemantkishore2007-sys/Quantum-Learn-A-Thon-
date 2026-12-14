@@ -3092,3 +3092,161 @@ body {
     transform: translate(-50%, -50%) rotate(360deg);
   }
 }
+
+/* Q-SHIELD: Keep the decorative quantum atom completely still */
+.quantum-core,
+.quantum-orbit,
+.quantum-particle {
+  animation: none !important;
+}
+
+/* FIX: Keep the dashboard atom completely stationary */
+.dashboard-hero .electron,
+.dashboard-hero .atom-core,
+.dashboard-hero .orbit {
+  animation: none !important;
+  rotate: none !important;
+  transition: none !important;
+}
+
+/* Q-SHIELD — Static expanded atom illustration */
+
+.dashboard-hero .atom-art {
+  right: calc(7% - 22px) !important;
+}
+
+/* Keep the nucleus and orbital rings stationary */
+.dashboard-hero .atom-core,
+.dashboard-hero .orbit {
+  animation: none !important;
+}
+
+/* Reset the old rotating electron animation */
+.dashboard-hero .electron {
+  position: absolute !important;
+  width: 12px !important;
+  height: 12px !important;
+  left: auto !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: auto !important;
+  transform: translate(-50%, -50%) !important;
+  transform-origin: center !important;
+  animation: none !important;
+  will-change: auto !important;
+}
+
+
+/* Position electrons directly ON the elliptical orbit lines */
+
+.dashboard-hero .electron-one {
+  left: calc(50% + 108px) !important;
+  top: calc(50% - 57px) !important;
+  background: #9ceeff !important;
+}
+
+.dashboard-hero .electron-two {
+  left: calc(50% - 108px) !important;
+  top: calc(50% + 57px) !important;
+  background: #ff778c !important;
+}
+
+.dashboard-hero .electron-three {
+  left: calc(50% + 75px) !important;
+  top: calc(50% + 97px) !important;
+  background: #ffbd70 !important;
+}
+
+.dashboard-hero .electron-four {
+  left: calc(50% - 75px) !important;
+  top: calc(50% - 97px) !important;
+  background: #ff778c !important;
+}
+
+.dashboard-hero .electron-five {
+  left: 50% !important;
+  top: calc(50% + 105px) !important;
+  background: #9ceeff !important;
+}
+
+.dashboard-hero .electron-six {
+  left: 50% !important;
+  top: calc(50% - 105px) !important;
+  background: #ffbd70 !important;
+}
+
+/* Consistent glowing electron appearance */
+.dashboard-hero .electron {
+  width: 13px !important;
+  height: 13px !important;
+  transform: translate(-50%, -50%) !important;
+  animation: none !important;
+}
+/* Q-SHIELD — Electrons circulating along their orbits (one per orbit) */
+
+/* New vertical orbit */
+.dashboard-hero .orbit-four {
+  transform: translate(-50%, -50%) rotate(90deg);
+  border-color: rgba(255, 189, 112, 0.6);
+}
+
+/* Electron rides its parent orbit (orbit rotation is inherited) */
+.dashboard-hero .orbit-electron {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  offset-rotate: 0deg;
+  offset-distance: 0%;
+  animation-name: electron-orbit;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* Orbit 1 (flat, tilted) — cyan, clockwise */
+.dashboard-hero .orbit-one .orbit-electron {
+  offset-path: path("M 242 48.5 A 121 48.5 0 1 1 0 48.5 A 121 48.5 0 1 1 242 48.5 Z");
+  background: #9ceeff;
+  box-shadow: 0 0 18px #51dfff;
+  animation-duration: 6s;
+}
+
+/* Orbit 2 (tilted, red) — pink, anticlockwise */
+.dashboard-hero .orbit-two .orbit-electron {
+  offset-path: path("M 242 48.5 A 121 48.5 0 1 1 0 48.5 A 121 48.5 0 1 1 242 48.5 Z");
+  background: #ff778c;
+  box-shadow: 0 0 18px #ff637c;
+  animation-duration: 7.5s;
+  animation-direction: reverse;
+  animation-delay: -2s;
+}
+
+/* Orbit 3 (vertical, wide) — amber */
+.dashboard-hero .orbit-three .orbit-electron {
+  offset-path: path("M 207 71 A 103.5 71 0 1 1 0 71 A 103.5 71 0 1 1 207 71 Z");
+  background: #ffbd70;
+  box-shadow: 0 0 18px #ffa94d;
+  animation-duration: 8.5s;
+  animation-delay: -3s;
+}
+
+/* Orbit 4 (new, vertical, slim) — light cyan, anticlockwise */
+.dashboard-hero .orbit-four .orbit-electron {
+  offset-path: path("M 242 48.5 A 121 48.5 0 1 1 0 48.5 A 121 48.5 0 1 1 242 48.5 Z");
+  background: #c8f4ff;
+  box-shadow: 0 0 18px #7be8ff;
+  animation-duration: 5.5s;
+  animation-direction: reverse;
+  animation-delay: -1s;
+}
+
+@keyframes electron-orbit {
+  from { offset-distance: 0%; }
+  to   { offset-distance: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-hero .orbit-electron { animation: none; }
+}
