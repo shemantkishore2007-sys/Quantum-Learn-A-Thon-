@@ -3223,14 +3223,7 @@ body {
   animation-delay: -2s;
 }
 
-/* Orbit 3 (vertical, wide) — amber */
-.dashboard-hero .orbit-three .orbit-electron {
-  offset-path: path("M 207 71 A 103.5 71 0 1 1 0 71 A 103.5 71 0 1 1 207 71 Z");
-  background: #ffbd70;
-  box-shadow: 0 0 18px #ffa94d;
-  animation-duration: 8.5s;
-  animation-delay: -3s;
-}
+
 
 /* Orbit 4 (new, vertical, slim) — light cyan, anticlockwise */
 .dashboard-hero .orbit-four .orbit-electron {

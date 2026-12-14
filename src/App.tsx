@@ -128,7 +128,7 @@ function App() {
   {/* Four orbits, one electron per orbit */}
   <i className="orbit orbit-one"><b className="orbit-electron electron-a" /></i>
   <i className="orbit orbit-two"><b className="orbit-electron electron-b" /></i>
-  <i className="orbit orbit-three"><b className="orbit-electron electron-c" /></i>
+  
   <i className="orbit orbit-four"><b className="orbit-electron electron-d" /></i>
 </div>
 
