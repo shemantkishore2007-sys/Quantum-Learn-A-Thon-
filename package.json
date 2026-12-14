@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "build:data": "node scripts/build-dataset.mjs",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "test": "node scripts/verify-bb84.mjs && node scripts/test-qshield.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

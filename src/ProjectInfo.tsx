@@ -1,34 +1,35 @@
+import { QKD_MODEL_DATA } from './threatClassifier'
 
 const architecture = [
   {
     number: '01',
     title: 'Quantum State Preparation',
     description:
-      'Alice generates random bits and encodes them into photon polarization states using two bases.'
+      'Alice generates random bits (using JS or Web Crypto randomness) and encodes them into rectilinear (+) or diagonal (×) photon polarization states.'
   },
   {
     number: '02',
-    title: 'Quantum Channel',
+    title: 'Quantum Channel & Attack Models',
     description:
-      'Photons travel through the simulated quantum channel. Eve can optionally intercept and resend them.'
+      'Photons traverse a configurable channel supporting fiber noise, Intercept-Resend (MITM), Photon Number Splitting (PNS), Weak RNG bias, and Detector Blinding.'
   },
   {
     number: '03',
-    title: 'Measurement Engine',
+    title: 'Measurement & Basis Sifting',
     description:
-      'Bob measures incoming photon states using randomly selected measurement bases.'
+      'Bob measures in independent random bases, retains matching-basis positions, and publicly sacrifices a 25% check sample to estimate QBER.'
   },
   {
     number: '04',
-    title: 'Key Sifting',
+    title: 'Cascade Error Correction & Privacy Amplification',
     description:
-      'Alice and Bob compare basis choices and retain matching positions.'
+      'Remaining private bits undergo multi-pass block parity reconciliation (tracking leaked parity bits) and Toeplitz compression before message encryption.'
   },
   {
     number: '05',
-    title: 'Security Analysis',
+    title: 'Multi-Feature Threat Classification',
     description:
-      'The simulator estimates QBER to demonstrate how interception can introduce detectable errors.'
+      'A client-side Gaussian Naive Bayes classifier trained on 8,000 QKD sessions catches stealthy low-QBER attacks via entropy and detection-rate telemetry.'
   }
 ]
 
@@ -39,13 +40,13 @@ export default function ProjectInfo() {
         <span className="eyebrow">SYSTEM DOCUMENTATION</span>
         <h2>Inside Q-SHIELD</h2>
         <p>
-          An interactive educational simulator demonstrating
-          quantum key distribution using BB84.
+          An interactive educational platform simulating BB84 quantum key distribution,
+          post-processing, and multi-vector QKD threat detection.
         </p>
       </div>
 
       <div className="architecture-list">
-        {architecture.map((item) => (
+        {architecture.map(item => (
           <div className="architecture-card" key={item.number}>
             <span className="architecture-number">{item.number}</span>
             <div>
@@ -59,44 +60,31 @@ export default function ProjectInfo() {
       <div className="technology-panel">
         <h3>Technology Stack</h3>
         <div className="technology-tags">
-          <span>React</span>
+          <span>React 19</span>
           <span>TypeScript</span>
           <span>Vite</span>
-          <span>CSS</span>
+          <span>Three.js &amp; React Three Fiber</span>
           <span>Web Crypto API</span>
+          <span>Gaussian Naive Bayes (Kaggle QKD Dataset)</span>
         </div>
       </div>
 
       <div className="limitations-panel">
-        <h3>Scientific Scope & Limitations</h3>
+        <h3>Scientific Scope &amp; Limitations</h3>
         <ul>
           <li>
-            This is a software simulation, not a physical quantum
-            communication system.
+            Q-SHIELD is an educational software simulator, not physical single-photon optical hardware.
           </li>
           <li>
-            Photon polarization and measurement outcomes are
-            represented computationally.
+            Cascade error correction and Toeplitz compression illustrate leakage accounting and key shrinking;
+            production QKD also requires authenticated classical channels (Wegman-Carter MAC) and finite-key proofs.
           </li>
           <li>
-            The error-correction demonstration is simplified and
-            does not implement a secure production protocol.
-          </li>
-          <li>
-            The privacy-amplification demonstration is educational
-            and does not establish a formally secure final key.
-          </li>
-          <li>
-            The simulator does not replace a complete security proof
-            or authenticated real-world QKD implementation.
+            The 8-class Gaussian Naive Bayes threat classifier evaluates 5 statistical telemetry features learned from
+            the supplied {QKD_MODEL_DATA.profile.rows.toLocaleString()}-row Kaggle dataset (<code>{QKD_MODEL_DATA.source.file}</code>) with{' '}
+            {(QKD_MODEL_DATA.metrics.accuracy * 100).toFixed(2)}% held-out test accuracy on {QKD_MODEL_DATA.model.testRows.toLocaleString()} unseen rows.
           </li>
         </ul>
-      </div>
-
-      <div className="project-footer">
-        <h3>Q-SHIELD</h3>
-        <p>Making quantum cryptography understandable, interactive and visual.</p>
-        <span>BB84 QUANTUM KEY DISTRIBUTION SIMULATOR</span>
       </div>
     </section>
   )

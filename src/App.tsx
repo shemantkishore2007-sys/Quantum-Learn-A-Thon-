@@ -1,63 +1,121 @@
-import { useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import './App.css'
-import { simulateBB84, type SimulationResult } from './bb84'
+import {
+  securityExplanation,
+  securityHeadline,
+  simulateBB84,
+  type AttackMode,
+  type SimulationResult
+} from './bb84'
+import { POLARIZATION_STATES, photonSymbol, type PolarizationId } from './polarization'
+import { QKD_MODEL_DATA } from './threatClassifier'
+import PhotonCore from './PhotonCore'
 import MeasurementLab from './MeasurementLab'
 import KeyGenerationLab from './KeyGenerationLab'
 import ErrorCorrectionLab from './ErrorCorrectionLab'
 import ProtocolExplorer from './ProtocolExplorer'
 import ProjectInfo from './ProjectInfo'
 import ValidationLab from './ValidationLab'
-import QuantumScene3D from './QuantumScene3D'
+import ThreatDetectorLab from './ThreatDetectorLab'
 
-function photonState(bit: number, basis: '+' | '×') {
-  if (basis === '+') return bit === 0 ? '↔' : '↕'
-  return bit === 0 ? '↗' : '↘'
-}
+const QuantumScene3D = lazy(() => import('./QuantumScene3D'))
 
-type PhotonStateId = 'H' | 'V' | 'D' | 'A'
 type Workspace = 'dashboard' | 'simulation' | 'network' | 'photons' | 'analytics' | 'labs'
-
-const POLARIZATION_STATES = [
-  { id: 'H', symbol: '↔', name: 'Horizontal', basis: '+', bit: 0, angle: '0°', ket: '|H⟩', description: 'Horizontal polarization' },
-  { id: 'V', symbol: '↕', name: 'Vertical', basis: '+', bit: 1, angle: '90°', ket: '|V⟩', description: 'Vertical polarization' },
-  { id: 'D', symbol: '↗', name: 'Diagonal', basis: '×', bit: 0, angle: '+45°', ket: '|D⟩', description: 'Diagonal polarization' },
-  { id: 'A', symbol: '↘', name: 'Anti-diagonal', basis: '×', bit: 1, angle: '-45°', ket: '|A⟩', description: 'Anti-diagonal polarization' }
-] as const
+type LabSubTab = 'polarization' | 'key-pipeline' | 'validation' | 'guide'
+type TableFilter = 'all' | 'errors' | 'key'
 
 const NAV_ITEMS: { id: Workspace; label: string; icon: string; detail: string }[] = [
-  { id: 'dashboard', label: 'Overview', icon: '⌂', detail: 'System overview' },
-  { id: 'simulation', label: 'BB84 Simulation', icon: '◈', detail: 'Run protocol' },
-  { id: 'network', label: '3D Network', icon: '◎', detail: 'Photon channel' },
-  { id: 'photons', label: 'Photon Intelligence', icon: '✧', detail: 'Inspect photons' },
-  { id: 'analytics', label: 'QBER Analytics', icon: '▥', detail: 'Security telemetry' },
-  { id: 'labs', label: 'Quantum Labs', icon: '⚗', detail: 'Experiments & tools' }
+  { id: 'dashboard', label: 'Overview', icon: '⌂', detail: 'Story & guided tour' },
+  { id: 'simulation', label: 'BB84 Simulation', icon: '◈', detail: 'Configure & run' },
+  { id: 'network', label: '3D Network', icon: '◎', detail: 'Interactive channel' },
+  { id: 'photons', label: 'Photon Inspector', icon: '✧', detail: 'Trace photon states' },
+  { id: 'analytics', label: 'Threat Intelligence', icon: '▥', detail: 'Real Kaggle dataset' },
+  { id: 'labs', label: 'Quantum Labs', icon: '⚗', detail: 'Hands-on experiments' }
 ]
 
+const GUIDED_TOUR_STEPS = [
+  {
+    title: '1. Alice prepares polarized photons',
+    body: 'Alice picks random 0/1 bits and encodes each photon with a rectilinear (+) or diagonal (×) polarization filter—like vertical vs. diagonal sunglasses.',
+    actionLabel: 'Open BB84 Simulation →',
+    target: 'simulation' as Workspace
+  },
+  {
+    title: '2. Eve disturbs the channel',
+    body: 'If Eve intercepts and resends photons, she guesses the wrong filter ~50% of the time, introducing ~25% errors (QBER) among Alice and Bob’s matching-basis bits.',
+    actionLabel: 'Inspect 3D Channel →',
+    target: 'network' as Workspace
+  },
+  {
+    title: '3. Extract a key & test AES-GCM',
+    body: 'Alice and Bob sacrifice 25% of sifted bits publicly to estimate QBER, discard those revealed bits, reconcile remaining bits via Cascade parity checks, compress via Toeplitz hash, and test Web Crypto AES-GCM.',
+    actionLabel: 'Open Key Extraction Lab →',
+    target: 'labs' as Workspace
+  },
+  {
+    title: '4. Catch attacks that QBER misses',
+    body: 'On the supplied 8,000-row Kaggle dataset, a QBER ≥ 15% rule catches only 57.0% of attacks (missing PNS, RNG bias, and Detector Blinding). Our 5-feature Gaussian Naive Bayes model catches 99.3% on held-out test rows.',
+    actionLabel: 'Open Threat Intelligence Lab →',
+    target: 'analytics' as Workspace
+  }
+]
+
+const ATTACK_MODE_LABELS: Record<AttackMode, string> = {
+  none: 'Clean Channel (No Eve)',
+  'intercept-resend': 'Eve: Intercept-and-Resend (BB84)',
+  pns: 'Illustrative Toy: PNS (Low QBER)',
+  'rng-bias': 'Illustrative Toy: Biased RNG',
+  'detector-blinding': 'Illustrative Toy: Detector Blinding'
+}
+
 function App() {
-  const [eveEnabled, setEveEnabled] = useState(false)
+  const [photonCount, setPhotonCount] = useState(64)
+  const [attackMode, setAttackMode] = useState<AttackMode>('none')
+  const [channelNoiseRate, setChannelNoiseRate] = useState(0)
+  const [useWebCrypto, setUseWebCrypto] = useState(true)
+
   const [result, setResult] = useState<SimulationResult | null>(null)
+  const [settingsDirty, setSettingsDirty] = useState(false)
   const [animationKey, setAnimationKey] = useState(0)
   const [selectedBB84PhotonId, setSelectedBB84PhotonId] = useState<number | null>(null)
   const [photonPickerId, setPhotonPickerId] = useState<number | null>(null)
-  const [selectedPhoton, setSelectedPhoton] = useState<PhotonStateId>('H')
+  const [selectedPhoton, setSelectedPhoton] = useState<PolarizationId>('H')
   const [activeWorkspace, setActiveWorkspace] = useState<Workspace>('dashboard')
+  const [activeLabTab, setActiveLabTab] = useState<LabSubTab>('polarization')
+  const [tableFilter, setTableFilter] = useState<TableFilter>('all')
+  const [showAllPhotons, setShowAllPhotons] = useState(false)
+  const [tourOpen, setTourOpen] = useState(false)
+  const [tourStep, setTourStep] = useState(0)
 
+  const eveEnabled = attackMode !== 'none'
   const selectedBB84Photon = result?.photons.find(photon => photon.id === selectedBB84PhotonId) ?? null
   const selectedState = POLARIZATION_STATES.find(state => state.id === selectedPhoton)!
 
-  const runSimulation = () => {
-    const nextResult = simulateBB84(32, eveEnabled)
+  const runSimulation = (overrideAttack?: AttackMode) => {
+    const effectiveAttack = overrideAttack ?? attackMode
+    const nextResult = simulateBB84({
+      count: photonCount,
+      eveEnabled: effectiveAttack !== 'none',
+      attackMode: effectiveAttack,
+      channelNoiseRate,
+      useWebCrypto
+    })
     setResult(nextResult)
-    setSelectedBB84PhotonId(null)
+    setSettingsDirty(false)
+    setSelectedBB84PhotonId(nextResult.photons[0]?.id ?? null)
     setPhotonPickerId(nextResult.photons[0]?.id ?? null)
     setAnimationKey(previous => previous + 1)
   }
 
   const toggleEve = () => {
-    setEveEnabled(current => !current)
-    setResult(null)
-    setSelectedBB84PhotonId(null)
-    setPhotonPickerId(null)
+    const nextMode: AttackMode = attackMode === 'none' ? 'intercept-resend' : 'none'
+    setAttackMode(nextMode)
+    if (result) setSettingsDirty(true)
+  }
+
+  const handleAttackChange = (mode: AttackMode) => {
+    setAttackMode(mode)
+    if (result) setSettingsDirty(true)
   }
 
   const handlePhotonSelect = (id: number | null) => {
@@ -65,901 +123,965 @@ function App() {
     if (id !== null) setPhotonPickerId(id)
   }
 
-  const securityLabel = (status: string) => {
-    switch (status) {
-      case 'EVE_DISABLED': return 'NO ACTIVE ATTACK'
-      case 'INSUFFICIENT_DATA': return 'INSUFFICIENT DATA'
-      case 'DISTURBANCE_DETECTED': return 'DISTURBANCE DETECTED'
-      default: return 'NO STRONG EVIDENCE'
-    }
-  }
-
-  const navigate = (workspace: Workspace) => {
+  const navigate = (workspace: Workspace, labTab?: LabSubTab) => {
     setActiveWorkspace(workspace)
+    if (labTab) setActiveLabTab(labTab)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
+
+  const filteredPhotons = useMemo(() => {
+    if (!result) return []
+    const base = result.photons.filter(p => {
+      if (tableFilter === 'errors') return p.error
+      if (tableFilter === 'key') return p.matched && !p.error
+      return true
+    })
+    return showAllPhotons ? base : base.slice(0, 12)
+  }, [result, tableFilter, showAllPhotons])
+
+  const dsMetrics = QKD_MODEL_DATA.metrics
+  const dsProfile = QKD_MODEL_DATA.profile
 
   return (
     <div className="app qshield-app">
       <aside className="sidebar">
         <div className="brand-lockup">
           <div className="brand-mark">Q</div>
-          <div><strong>Q-SHIELD</strong><span>QUANTUM SECURITY</span></div>
+          <div>
+            <strong>Q-SHIELD</strong>
+            <span>BB84 QKD &amp; TELEMETRY</span>
+          </div>
         </div>
-        <div className="sidebar-caption">WORKSPACE</div>
+
+        <div className="sidebar-caption">WORKSPACES</div>
         <nav className="workspace-nav" aria-label="Main navigation">
           {NAV_ITEMS.map(item => (
-            <button key={item.id} type="button" className={`nav-item ${activeWorkspace === item.id ? 'active' : ''}`} onClick={() => navigate(item.id)} aria-current={activeWorkspace === item.id ? 'page' : undefined}>
+            <button
+              key={item.id}
+              type="button"
+              className={`nav-item ${activeWorkspace === item.id ? 'active' : ''}`}
+              onClick={() => navigate(item.id)}
+              aria-current={activeWorkspace === item.id ? 'page' : undefined}
+            >
               <span className="nav-icon">{item.icon}</span>
-              <span className="nav-copy"><strong>{item.label}</strong><small>{item.detail}</small></span>
+              <span className="nav-copy">
+                <strong>{item.label}</strong>
+                <small>{item.detail}</small>
+              </span>
               {activeWorkspace === item.id && <span className="nav-active-dot" />}
             </button>
           ))}
         </nav>
+
         <div className="sidebar-bottom">
           <span className={`system-indicator ${result ? 'running' : ''}`} />
-          <div><strong>{result ? 'SIMULATION COMPLETE' : 'SYSTEM READY'}</strong><small>EDUCATIONAL BB84 MODEL</small></div>
+          <div>
+            <strong>{result ? `RUN #${result.runId} COMPLETE` : 'READY TO SIMULATE'}</strong>
+            <small>{eveEnabled ? ATTACK_MODE_LABELS[attackMode] : 'Clean channel configured'}</small>
+          </div>
         </div>
       </aside>
 
       <div className="app-main-shell">
         <header className="topbar">
-          <div className="topbar-title"><span>Q-SHIELD</span><b>/</b><strong>{NAV_ITEMS.find(item => item.id === activeWorkspace)?.label}</strong></div>
-          <div className="topbar-status"><span className="status-pulse" /> QUANTUM CHANNEL <i /> {eveEnabled ? <em className="eve-status">EVE ACTIVE</em> : <em>NO ACTIVE ATTACK</em>}</div>
-        </header>
-        <main className="main workspace-main">
-
-        {activeWorkspace === 'dashboard' && (
-          <div className="workspace-page dashboard-page">
-            <div className="dashboard-hero">
-              <div className="dashboard-hero-copy">
-                <p className="tag">QUANTUM KEY DISTRIBUTION · BB84 PROTOCOL</p>
-                <h1>Secure communication.<br /><span>Quantum protected.</span></h1>
-                <p>Explore how quantum measurement reveals interference in a key distribution channel. Run a simulation, inspect individual photons, and analyze the results.</p>
-                <div className="dashboard-actions">
-                  <button className="primary-action" onClick={() => navigate('simulation')}>OPEN BB84 SIMULATION <span>→</span></button>
-                  <button className="secondary-action" onClick={() => navigate('network')}>EXPLORE 3D NETWORK</button>
-                </div>
-              </div>
-              
-<div className="atom-art" aria-hidden="true">
-  <div className="atom-core" />
-
-  {/* Four orbits, one electron per orbit */}
-  <i className="orbit orbit-one"><b className="orbit-electron electron-a" /></i>
-  <i className="orbit orbit-two"><b className="orbit-electron electron-b" /></i>
-  
-  <i className="orbit orbit-four"><b className="orbit-electron electron-d" /></i>
-</div>
-
-              <div className="hero-glow" />
-            </div>
-            <div className="dashboard-section-heading"><div><p className="tag">SYSTEM SNAPSHOT</p><h2>Protocol at a glance</h2></div><span>LIVE WORKSPACE</span></div>
-            <div className="overview-grid">
-              <article className="overview-card"><span>PROTOCOL</span><strong>BB84</strong><small>Quantum key distribution</small></article>
-              <article className="overview-card"><span>PHOTON BATCH</span><strong>{result ? result.photons.length : '32'}</strong><small>{result ? 'Photons in latest run' : 'Ready for initialization'}</small></article>
-              <article className="overview-card"><span>CHANNEL STATUS</span><strong className={eveEnabled ? 'accent-red' : 'accent-cyan'}>{eveEnabled ? 'AT RISK' : 'READY'}</strong><small>{eveEnabled ? 'Eve intercept-and-resend enabled' : 'No active eavesdropper'}</small></article>
-              <article className="overview-card"><span>OBSERVED QBER</span><strong>{result ? `${result.qber.toFixed(1)}%` : '—'}</strong><small>{result ? 'Latest simulation result' : 'Run BB84 to calculate'}</small></article>
-            </div>
-            <div className="dashboard-lower-grid">
-              <article className="dashboard-feature-card"><div><p className="tag">01 / LEARN</p><h3>Understand the protocol</h3><p>Alice prepares photon states, Bob measures using randomly selected bases, and both compare bases to form a sifted key.</p><button onClick={() => navigate('labs')}>OPEN QUANTUM LABS →</button></div><div className="feature-glyph">⌬</div></article>
-              <article className="dashboard-feature-card"><div><p className="tag">02 / OBSERVE</p><h3>Inspect the quantum channel</h3><p>Explore the Alice–Eve–Bob network in 3D and select photons to inspect their recorded state transitions.</p><button onClick={() => navigate('network')}>OPEN 3D NETWORK →</button></div><div className="feature-glyph cyan-glyph">◎</div></article>
-            </div>
-            <p className="educational-note">Q-SHIELD is an educational simulator. It illustrates BB84 concepts and is not a physical quantum communication system or a formal security proof.</p>
+          <div className="topbar-title">
+            <span>Q-SHIELD</span>
+            <b>/</b>
+            <strong>{NAV_ITEMS.find(item => item.id === activeWorkspace)?.label}</strong>
           </div>
-        )}
+          <div className="topbar-status">
+            <span className="status-pulse" />
+            <span>QUANTUM CHANNEL</span>
+            <i />
+            <em className={eveEnabled ? 'eve-status' : ''}>
+              {eveEnabled ? ATTACK_MODE_LABELS[attackMode].toUpperCase() : 'NO ACTIVE ATTACK'}
+            </em>
+          </div>
+        </header>
 
-        {activeWorkspace === 'simulation' && (
-          <div className="workspace-page">
-            <div className="page-heading"><p className="tag">WORKSPACE / 01</p><h1>BB84 Simulation</h1><p>Configure the channel and run a 32-photon BB84 demonstration.</p></div>
-            <div className="simulation-layout">
-              <div className="simulation-control-column">
-{/* UNIFIED QUANTUM COMMAND CENTER */}
-        <section className="command-control-panel workspace-panel">
-            <div className="command-panel-heading">
-              <p className="tag">01 / PROTOCOL CONTROL</p>
-              <h2>BB84 Control Center</h2>
-              <p>Prepare the quantum channel, configure Eve's attack, and initialize a BB84 simulation.</p>
-            </div>
-
-        {/* ALICE - EVE - BOB NETWORK */}
-
-        <div className="transmission-stage">
-
-          <section
-            className={`network ${
-              result ? 'transmitting' : ''
-            } ${eveEnabled ? 'has-eve' : ''}`}
-            key={animationKey}
-          >
-
-            <div className="participant">
-              <div className="avatar">A</div>
-              <h3>Alice</h3>
-              <p>Photon Sender</p>
-            </div>
-
-            <div className="channel">
-
-              <div className="channel-line">
-                <span className="travelling-photon">
-                  {result
-                    ? photonState(
-                        result.photons[0].aliceBit,
-                        result.photons[0].aliceBasis
-                      )
-                    : '✦'}
-                </span>
-              </div>
-
-              {eveEnabled && (
-                <div className="eve-interceptor">
-                  <div className="eve-circle">E</div>
-                  <span>EVE INTERCEPTING</span>
+        <main className="main workspace-main">
+          {activeWorkspace === 'dashboard' && (
+            <div className="workspace-page dashboard-page">
+              {/* ACT 1: BOLD EDITORIAL HERO + INTERACTIVE PARTICLE PHOTON CORE */}
+              <section className="dashboard-hero">
+                <div className="dashboard-hero-copy">
+                  <p className="tag">Q-SHIELD · EDUCATIONAL BB84 &amp; QKD TELEMETRY</p>
+                  <h1>
+                    Quantum physics exposes eavesdroppers.<br />
+                    <span>Telemetry catches the quiet ones.</span>
+                  </h1>
+                  <p>
+                    Q-SHIELD is an interactive BB84 quantum key distribution simulator paired with a real
+                    8,000-session QKD attack dataset. Follow one photon from Alice to Bob, watch Eve disturb
+                    polarization states, and see why multi-metric telemetry beats a QBER-only alarm.
+                  </p>
+                  <div className="dashboard-actions">
+                    <button type="button" className="primary-action" onClick={() => navigate('simulation')}>
+                      EXPLORE THE SIMULATION <span>→</span>
+                    </button>
+                    <button type="button" className="secondary-action" onClick={() => navigate('analytics')}>
+                      INSPECT REAL DATASET
+                    </button>
+                    <button type="button" className="secondary-action" onClick={() => setTourOpen(open => !open)}>
+                      {tourOpen ? 'HIDE 30-SEC TOUR' : '30-SEC GUIDED TOUR'}
+                    </button>
+                  </div>
                 </div>
+
+                <PhotonCore eveActive={eveEnabled} />
+              </section>
+
+              {tourOpen && (
+                <section className="guided-tour-panel" aria-label="Beginner guided tour">
+                  <div className="guided-tour-header">
+                    <div>
+                      <span className="tag">30-SECOND GUIDED TOUR · STEP {tourStep + 1} OF {GUIDED_TOUR_STEPS.length}</span>
+                      <h3>{GUIDED_TOUR_STEPS[tourStep].title}</h3>
+                    </div>
+                    <div className="guided-tour-dots">
+                      {GUIDED_TOUR_STEPS.map((step, idx) => (
+                        <button
+                          key={step.title}
+                          type="button"
+                          className={idx === tourStep ? 'active' : ''}
+                          onClick={() => setTourStep(idx)}
+                          aria-label={`Tour step ${idx + 1}`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                  <p>{GUIDED_TOUR_STEPS[tourStep].body}</p>
+                  <div className="guided-tour-actions">
+                    <button
+                      type="button"
+                      className="secondary-action"
+                      disabled={tourStep === 0}
+                      onClick={() => setTourStep(s => s - 1)}
+                    >
+                      Previous
+                    </button>
+                    <button
+                      type="button"
+                      className="primary-action"
+                      onClick={() => {
+                        const target = GUIDED_TOUR_STEPS[tourStep].target
+                        navigate(target, target === 'labs' ? 'key-pipeline' : undefined)
+                      }}
+                    >
+                      {GUIDED_TOUR_STEPS[tourStep].actionLabel}
+                    </button>
+                    <button
+                      type="button"
+                      className="secondary-action"
+                      disabled={tourStep === GUIDED_TOUR_STEPS.length - 1}
+                      onClick={() => setTourStep(s => s + 1)}
+                    >
+                      Next Tip
+                    </button>
+                  </div>
+                </section>
               )}
 
-              <span className="channel-label">
-                QUANTUM CHANNEL
-              </span>
-
-            </div>
-
-            <div className="participant">
-              <div className="avatar bob">B</div>
-              <h3>Bob</h3>
-              <p>Photon Receiver</p>
-            </div>
-
-          </section>
-
-          <button
-            className="simulate simulate-top"
-            onClick={runSimulation}
-          >
-            ⚛ INITIALIZE BB84 SIMULATION →
-          </button>
-
-        </div>
-
-        {/* EVE CONTROL */}
-
-        <section className="eve-panel">
-
-
-          <div>
-            <h3>🕵 Eve · Eavesdropper</h3>
-            <p>Intercept-and-resend attack simulation</p>
-          </div>
-
-          <button
-            className={`eve-toggle ${
-              eveEnabled ? 'active' : ''
-            }`}
-            onClick={toggleEve}
-            aria-pressed={eveEnabled}
-          >
-            {eveEnabled ? 'EVE: ON' : 'EVE: OFF'}
-          </button>
-
-        </section>
-        </section>
-
-        
-              </div>
-              <div className="simulation-info-card"><p className="tag">HOW TO READ THIS RUN</p><h3>What happens?</h3><ol><li><b>Alice prepares</b><span>Random bits are encoded in rectilinear or diagonal polarization states.</span></li><li><b>Bob measures</b><span>He independently chooses a basis for each photon.</span></li><li><b>Basis sifting</b><span>Only positions where their bases match are retained.</span></li><li><b>QBER estimate</b><span>Errors among sifted bits indicate possible disturbance.</span></li></ol><p className="educational-note">The 15% line used in this demo is an alert threshold, not a universal BB84 security threshold.</p></div>
-            </div>
-{/* LIVE ATTACK VISUALIZATION */}
-
-        <section className="attack-visualization">
-
-          <div className="lab-heading">
-            <p className="tag">LIVE NETWORK MONITOR</p>
-            <h2>Attack Visualization</h2>
-            <p>
-              Observe photon transmission, Eve's interception,
-              and the resulting quantum channel disturbance.
-            </p>
-          </div>
-
-          <div className="attack-flow">
-
-            <div className="flow-node">
-              <div className="flow-icon alice-icon">A</div>
-              <h3>Alice</h3>
-              <p>Photon preparation</p>
-              <span className="flow-state">
-                {result ? 'TRANSMITTED' : 'STANDBY'}
-              </span>
-            </div>
-
-            <div className="flow-connector">
-              <span>→</span>
-              <small>Quantum channel</small>
-            </div>
-
-            <div className={`flow-node ${
-              eveEnabled ? 'eve-node-active' : ''
-            }`}>
-              <div className="flow-icon eve-icon">E</div>
-              <h3>Eve</h3>
-              <p>Intercept and resend</p>
-              <span className="flow-state">
-                {eveEnabled ? 'INTERCEPTING' : 'INACTIVE'}
-              </span>
-            </div>
-
-            <div className="flow-connector">
-              <span>→</span>
-              <small>Resent photon</small>
-            </div>
-
-            <div className="flow-node">
-              <div className="flow-icon bob-icon">B</div>
-              <h3>Bob</h3>
-              <p>Photon measurement</p>
-              <span className="flow-state">
-                {result ? 'RECEIVED' : 'STANDBY'}
-              </span>
-            </div>
-
-          </div>
-
-          {!result ? (
-            <div className="monitor-empty">
-              <span>◉</span>
-              <p>
-                Network monitoring is waiting for a simulation.
-              </p>
-            </div>
-          ) : (
-            <>
-              <div className="attack-stat-grid">
-
-                <div className="attack-stat">
-                  <p>PHOTONS SENT</p>
-                  <h3>{result.photons.length}</h3>
-                </div>
-
-                <div className="attack-stat">
-                  <p>EVE INTERCEPTIONS</p>
-                  <h3>
-                    {result.eveEnabled
-                      ? result.photons.length
-                      : 0}
-                  </h3>
-                </div>
-
-                <div className="attack-stat">
-                  <p>INCOMPATIBLE-BASIS MEASUREMENTS</p>
-                  <h3>
-                    {result.disturbedPhotons}
-                  </h3>
-                </div>
-
-                <div className="attack-stat">
-                  <p>OBSERVED KEY ERRORS</p>
-                  <h3>{result.errors}</h3>
-                </div>
-
-              </div>
-
-              <div className="qber-monitor">
-
-                <div className="qber-heading">
-                  <div>
-                    <p className="tag">SECURITY METRIC</p>
-                    <h3>Quantum Bit Error Rate</h3>
-                  </div>
-
-                  <strong>
-                    {result.qber.toFixed(1)}%
-                  </strong>
-                </div>
-
-                <div className="qber-track">
-                  <div
-                    className={`qber-fill ${
-                      result.qber >= 15 ? 'qber-danger' : ''
-                    }`}
-                    style={{
-                      width: `${Math.min(result.qber, 100)}%`
-                    }}
-                  />
-                </div>
-
-                <div className="qber-details">
-                  <span>0%</span>
-                  <span>15% demo alert level</span>
-                  <span>100%</span>
-                </div>
-
-                <p className="qber-explanation">
-                  QBER = ({result.errors} errors ÷
-                  {' '}{result.siftedPhotons} sifted bits) × 100
-                </p>
-
-              </div>
-
-              <div className={`security-alert ${
-                result.securityStatus === 'DISTURBANCE_DETECTED'
-                  ? 'alert-danger'
-                  : result.securityStatus === 'EVE_DISABLED'
-                    ? 'alert-safe'
-                    : 'alert-warning'
-              }`}>
-
-                <span className="alert-symbol">
-                  {result.securityStatus === 'DISTURBANCE_DETECTED'
-                    ? '⚠'
-                    : result.securityStatus === 'EVE_DISABLED'
-                      ? '✓'
-                      : '◉'}
-                </span>
-
-                <div>
-                  <h3>
-                    {securityLabel(result.securityStatus)}
-                  </h3>
-
+              {/* ACT 2: WARM-IVORY EDITORIAL BREAK — PLAIN-ENGLISH STORY */}
+              <section className="story-ivory-band" aria-label="How BB84 works in plain English">
+                <div className="story-band-header">
+                  <span className="ivory-eyebrow">01 / HOW IT WORKS — ZERO JARGON</span>
+                  <h2>Four steps from single photons to a shared secret key.</h2>
                   <p>
-                    {result.securityStatus === 'DISTURBANCE_DETECTED'
-                      ? 'The measured QBER has crossed the demonstration alert level. The key should not be accepted.'
-                      : result.securityStatus === 'EVE_DISABLED'
-                        ? 'No intercept-and-resend attacker is active in this simulation.'
-                        : result.securityStatus === 'INSUFFICIENT_DATA'
-                          ? 'Too few sifted bits are available for a meaningful security assessment.'
-                          : 'The measured sample does not provide strong evidence of disturbance. This does not prove the channel is secure.'}
+                    Think of photon polarization like sunglasses filters oriented either upright (<code>+</code>)
+                    or tilted at 45° (<code>×</code>). Measuring with the wrong filter scrambles the answer.
                   </p>
                 </div>
 
-              </div>
+                <div className="story-steps-grid">
+                  <article className="story-step-card">
+                    <span className="story-step-num">01</span>
+                    <h3>Alice &amp; Bob</h3>
+                    <p>Alice encodes random 0/1 bits into <code>↔ ↕ ↗ ↘</code> photons; Bob picks random filters to measure them.</p>
+                  </article>
+                  <article className="story-step-card">
+                    <span className="story-step-num">02</span>
+                    <h3>Basis Sifting</h3>
+                    <p>They compare filter choices publicly (never the bits) and keep only positions where filters matched.</p>
+                  </article>
+                  <article className="story-step-card">
+                    <span className="story-step-num">03</span>
+                    <h3>Eve &amp; QBER</h3>
+                    <p>If Eve intercepts photons, wrong-filter guesses leave ~25% mismatches (Quantum Bit Error Rate).</p>
+                  </article>
+                  <article className="story-step-card">
+                    <span className="story-step-num">04</span>
+                    <h3>Key Extraction</h3>
+                    <p>Revealed check bits are discarded, errors reconciled via parity checks, and keys compressed via Toeplitz hash.</p>
+                  </article>
+                </div>
+              </section>
 
-              <p className="monitor-note">
-                Expected QBER under ideal full intercept-and-resend:
-                approximately {result.expectedQber}% over sifted bits
-                when Eve is active. Actual results fluctuate because
-                the simulation uses a finite random sample.
+              {/* ACT 3: BURGUNDY DIAGNOSTIC PANEL — REAL DATASET EVIDENCE */}
+              <section className="story-diagnostic-band" aria-label="Real dataset telemetry proof">
+                <div className="story-diagnostic-copy">
+                  <span className="tag">02 / BEYOND QBER · SUPPLIED KAGGLE DATASET PROOF</span>
+                  <h2>QBER alone misses {(100 - dsMetrics.binary.qberOnlyRule.detectionRate * 100).toFixed(1)}% of attacks in the dataset.</h2>
+                  <p>
+                    On <strong>{dsProfile.rows.toLocaleString()}</strong> real QKD sessions (8 classes × 1,000),
+                    stealth attacks like <strong>Photon Number Splitting</strong>, <strong>Weak RNG</strong>, and{' '}
+                    <strong>Detector Blinding</strong> keep QBER near 2%. A Gaussian Naive Bayes model trained on
+                    5 telemetry features lifts held-out attack detection from{' '}
+                    <strong>{(dsMetrics.binary.qberOnlyRule.detectionRate * 100).toFixed(1)}%</strong> to{' '}
+                    <strong>{(dsMetrics.binary.naiveBayes.detectionRate * 100).toFixed(1)}%</strong>{' '}
+                    (with {(dsMetrics.binary.naiveBayes.falsePositiveRate * 100).toFixed(1)}% false positives on normal traffic).
+                  </p>
+                  <div className="dashboard-actions">
+                    <button type="button" className="primary-action" onClick={() => navigate('analytics')}>
+                      OPEN THREAT INTELLIGENCE LAB <span>→</span>
+                    </button>
+                    <button type="button" className="secondary-action" onClick={() => navigate('network')}>
+                      OPEN 3D CHANNEL
+                    </button>
+                    <button type="button" className="secondary-action" onClick={() => navigate('labs', 'key-pipeline')}>
+                      KEY EXTRACTION &amp; AES-GCM
+                    </button>
+                  </div>
+                </div>
+
+                <div className="diagnostic-readout-stack">
+                  <div className="diagnostic-readout">
+                    <span>SUPPLIED DATASET</span>
+                    <strong>{dsProfile.rows.toLocaleString()} rows</strong>
+                    <small>8 classes · 0 missing · 0 duplicates</small>
+                  </div>
+                  <div className="diagnostic-readout">
+                    <span>HELD-OUT 8-CLASS ACCURACY</span>
+                    <strong className="accent-cyan">{(dsMetrics.accuracy * 100).toFixed(2)}%</strong>
+                    <small>{dsMetrics.correct} / {QKD_MODEL_DATA.model.testRows} unseen test rows</small>
+                  </div>
+                  <div className="diagnostic-readout">
+                    <span>LATEST SIMULATION RUN</span>
+                    <strong>{result ? `${result.qber.toFixed(1)}% QBER` : 'Not run yet'}</strong>
+                    <small>{result ? `${result.siftedPhotons} sifted bits from ${result.photons.length} photons` : 'Click Explore the Simulation to start'}</small>
+                  </div>
+                </div>
+              </section>
+
+              <p className="educational-note">
+                Q-SHIELD is an educational software simulator and dataset-analysis demonstrator. It does not perform
+                physical quantum transmission or provide formal production cryptographic security.
               </p>
-
-            </>
+            </div>
           )}
 
-        </section>
+          {activeWorkspace === 'simulation' && (
+            <div className="workspace-page">
+              <div className="page-heading">
+                <p className="tag">WORKSPACE / 01</p>
+                <h1>BB84 Simulation</h1>
+                <p>Configure photon batch size, channel noise, and threat mode, then initialize transmission.</p>
+              </div>
 
-        {/* QUANTUM METRICS */}
+              <div className="simulation-layout">
+                <div className="simulation-control-column">
+                  <section className="command-control-panel workspace-panel">
+                    <div className="command-panel-heading">
+                      <p className="tag">PROTOCOL CONTROL</p>
+                      <h2>BB84 Channel Configurator</h2>
+                      <p>Standard BB84 modes model exact polarization math; stealth modes are illustrative toy models.</p>
+                    </div>
 
-        <section className="metrics">
-
-          <div className="metric">
-            <p>QUANTUM BIT ERROR RATE</p>
-            <h2>
-              {result ? `${result.qber.toFixed(1)}%` : '—'}
-            </h2>
-          </div>
-
-          <div className="metric">
-            <p>PHOTONS SENT</p>
-            <h2>
-              {result ? result.photons.length : '0'}
-            </h2>
-          </div>
-
-          <div className="metric">
-            <p>SIFTED KEY BITS</p>
-            <h2>
-              {result ? result.siftedKey.length : '0'}
-            </h2>
-          </div>
-
-        </section>
-
-        {/* SECURITY ANALYSIS */}
-
-        <section className="attack-status">
-
-          <h3>Security Analysis</h3>
-
-          {!result ? (
-            <p>Waiting for simulation...</p>
-          ) : result.securityStatus === 'DISTURBANCE_DETECTED' ? (
-            <p className="danger">
-              ⚠ Significant disturbance detected.
-              Do not accept this simulated key.
-            </p>
-          ) : result.securityStatus === 'INSUFFICIENT_DATA' ? (
-            <p>
-              ◉ Insufficient sifted bits for assessment.
-            </p>
-          ) : result.securityStatus === 'EVE_DISABLED' ? (
-            <p className="safe">
-              ✓ Eve is disabled in this simulation.
-            </p>
-          ) : (
-            <p className="safe">
-              ✓ No strong evidence of disturbance in this sample.
-            </p>
-          )}
-
-        </section>
-
-        {/* PHOTON RESULTS */}
-
-        {result && (
-
-          <section className="results">
-
-            <h2>Photon Transmission Results</h2>
-
-            <p className="result-description">
-              Showing the first 12 photons out of 32.
-              {eveEnabled
-                ? ' Eve is intercepting and resending photons.'
-                : ' No eavesdropper is active.'}
-            </p>
-
-            <div className="table-container">
-
-              <table>
-
-                <thead>
-                  <tr>
-                    <th>Photon</th>
-                    <th>Alice</th>
-                    <th>Eve</th>
-                    <th>Bob</th>
-                    <th>Result</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-
-                  {result.photons.slice(0, 12).map(photon => (
-
-                    <tr key={photon.id}>
-
-                      <td>#{photon.id}</td>
-
-                      <td>
-                        {photonState(
-                          photon.aliceBit,
-                          photon.aliceBasis
-                        )}
-                        {' '}
-                        <small>{photon.aliceBasis}</small>
-                      </td>
-
-                      <td>
-                        {photon.eveBit !== null && photon.eveBasis
-                          ? (
-                            <>
-                              {photonState(
-                                photon.eveBit,
-                                photon.eveBasis
-                              )}
-                              {' '}
-                              <small>{photon.eveBasis}</small>
-                            </>
-                          )
-                          : '—'}
-                      </td>
-
-                      <td>
-                        {photonState(
-                          photon.bobBit,
-                          photon.bobBasis
-                        )}
-                        {' '}
-                        <small>{photon.bobBasis}</small>
-                      </td>
-
-                      <td>
-                        <span
-                          className={
-                            photon.error
-                              ? 'error'
-                              : photon.matched
-                                ? 'matched'
-                                : 'discarded'
-                          }
+                    <div className="sim-config-grid">
+                      <label>
+                        <span>Photon Batch Size</span>
+                        <select
+                          value={photonCount}
+                          onChange={e => {
+                            setPhotonCount(Number(e.target.value))
+                            if (result) setSettingsDirty(true)
+                          }}
                         >
-                          {photon.error
-                            ? 'ERROR'
-                            : photon.matched
-                              ? 'KEY BIT'
-                              : 'DISCARDED'}
-                        </span>
-                      </td>
+                          <option value={32}>32 photons (quick demo)</option>
+                          <option value={64}>64 photons (recommended)</option>
+                          <option value={128}>128 photons (stable QBER)</option>
+                          <option value={256}>256 photons (tight variance)</option>
+                        </select>
+                      </label>
 
-                    </tr>
+                      <label>
+                        <span>Channel / Attack Mode</span>
+                        <select
+                          value={attackMode}
+                          onChange={e => handleAttackChange(e.target.value as AttackMode)}
+                        >
+                          <option value="none">Clean Channel (No Eve)</option>
+                          <option value="intercept-resend">Eve: Intercept-Resend (BB84 ~25% QBER)</option>
+                          <option value="pns">Illustrative Toy: PNS (Low QBER)</option>
+                          <option value="rng-bias">Illustrative Toy: Biased RNG</option>
+                          <option value="detector-blinding">Illustrative Toy: Detector Blinding</option>
+                        </select>
+                      </label>
 
-                  ))}
+                      <label>
+                        <span>Simulated Fiber Noise</span>
+                        <select
+                          value={channelNoiseRate}
+                          onChange={e => {
+                            setChannelNoiseRate(Number(e.target.value))
+                            if (result) setSettingsDirty(true)
+                          }}
+                        >
+                          <option value={0}>0% (ideal noiseless)</option>
+                          <option value={0.02}>2% (typical fiber)</option>
+                          <option value={0.05}>5% (noisy fiber)</option>
+                        </select>
+                      </label>
 
-                </tbody>
+                      <label>
+                        <span>Bit Randomness</span>
+                        <select
+                          value={useWebCrypto ? 'crypto' : 'math'}
+                          onChange={e => {
+                            setUseWebCrypto(e.target.value === 'crypto')
+                            if (result) setSettingsDirty(true)
+                          }}
+                        >
+                          <option value="crypto">Web Crypto CSPRNG</option>
+                          <option value="math">Math.random() PRNG</option>
+                        </select>
+                      </label>
+                    </div>
 
-              </table>
+                    <div className="transmission-stage">
+                      <section
+                        className={`network ${result ? 'transmitting' : ''} ${eveEnabled ? 'has-eve' : ''}`}
+                        key={animationKey}
+                      >
+                        <div className="participant">
+                          <div className="avatar">A</div>
+                          <h3>Alice</h3>
+                          <p>Sender</p>
+                        </div>
 
-            </div>
+                        <div className="channel">
+                          <div className="channel-line">
+                            <span className="travelling-photon">
+                              {result
+                                ? photonSymbol(result.photons[0].aliceBit, result.photons[0].aliceBasis)
+                                : '✦'}
+                            </span>
+                          </div>
 
-            <p className="result-description">
-              QBER = (Errors ÷ Sifted Key Bits) × 100
-            </p>
+                          {eveEnabled && (
+                            <div className="eve-interceptor">
+                              <div className="eve-circle">E</div>
+                              <span>{attackMode === 'intercept-resend' ? 'EVE INTERCEPTING' : 'TOY ATTACK'}</span>
+                            </div>
+                          )}
 
-          </section>
+                          <span className="channel-label">QUANTUM CHANNEL</span>
+                        </div>
 
-        )}
+                        <div className="participant">
+                          <div className="avatar bob">B</div>
+                          <h3>Bob</h3>
+                          <p>Receiver</p>
+                        </div>
+                      </section>
 
-        
-          </div>
-        )}
+                      <button type="button" className="simulate simulate-top" onClick={() => runSimulation()}>
+                        {result ? '↻ RE-RUN BB84 SIMULATION →' : '⚛ INITIALIZE BB84 SIMULATION →'}
+                      </button>
 
-        {activeWorkspace === 'network' && (
-          <div className="workspace-page network-page">
-            <div className="page-heading"><p className="tag">WORKSPACE / 02</p><h1>Live 3D Quantum Network</h1><p>Explore the photon path between Alice, Eve, and Bob. Drag to rotate, scroll to zoom, and select a photon after initialization.</p></div>
-            <div className="network-workspace-card"><QuantumScene3D eveEnabled={eveEnabled} result={result} animationKey={animationKey} selectedPhotonId={selectedBB84PhotonId} onPhotonSelect={handlePhotonSelect} onInitialize={runSimulation} selectedPhoton={selectedBB84Photon} /></div>
-          </div>
-        )}
+                      {settingsDirty && result && (
+                        <p className="stale-banner" role="status">
+                          Settings changed — click <strong>Re-run BB84 Simulation</strong> to update results below. Previous run preserved.
+                        </p>
+                      )}
+                    </div>
 
-        {activeWorkspace === 'photons' && (
-          <div className="workspace-page"><div className="page-heading"><p className="tag">WORKSPACE / 03</p><h1>Photon Intelligence</h1><p>Inspect the actual BB84 bits, bases, and sifting outcome for an individual photon.</p></div>
-{/* STAGE 18 · PHOTON INTELLIGENCE */}
-        <section className="photon-intelligence">
-          <div className="lab-heading">
-            <p className="tag">STAGE 18 · LIVE PHOTON INSPECTOR</p>
-            <h2>Photon Intelligence</h2>
-            <p>Choose a photon from this run or select one directly in the 3D network to inspect its recorded measurements.</p>
-          </div>
-
-          <div className="photon-picker">
-            <label htmlFor="photon-picker-select">SELECT PHOTON TO INSPECT</label>
-            <div className="photon-picker-controls">
-              <select
-                id="photon-picker-select"
-                value={photonPickerId ?? ''}
-                onChange={event => setPhotonPickerId(event.target.value === '' ? null : Number(event.target.value))}
-                disabled={!result}
-              >
-                {!result && <option value="">Run a simulation first</option>}
-                {result?.photons.map(photon => (
-                  <option key={photon.id} value={photon.id}>Photon #{photon.id}</option>
-                ))}
-              </select>
-              <button
-                type="button"
-                className="photon-picker-button"
-                disabled={!result || photonPickerId === null}
-                onClick={() => setSelectedBB84PhotonId(photonPickerId)}
-              >
-                INSPECT PHOTON <span>→</span>
-              </button>
-            </div>
-            <small>{result ? 'Select any of the 32 transmitted photons, then inspect its Alice, Eve and Bob data below.' : 'Initialize BB84 Simulation to populate the photon list.'}</small>
-          </div>
-
-          {!result ? (
-            <div className="monitor-empty">
-              <span>◉</span>
-              <p>Initialize a BB84 simulation to load photon data.</p>
-            </div>
-          ) : !selectedBB84Photon ? (
-            <div className="monitor-empty">
-              <span>◎</span>
-              <p>Select one of the visible photons in the 3D network to inspect it.</p>
-            </div>
-          ) : (
-            <div className="photon-intelligence-card">
-              <div className="photon-intelligence-title">
-                <div>
-                  <p className="tag">SELECTED TRANSMISSION</p>
-                  <h3>Photon #{selectedBB84Photon.id}</h3>
+                    <section className="eve-panel">
+                      <div>
+                        <h3>Quick Eve Toggle (Intercept-and-Resend)</h3>
+                        <p>Switches Eve ON/OFF while keeping your previous results visible until you re-run.</p>
+                      </div>
+                      <button
+                        type="button"
+                        className={`eve-toggle ${eveEnabled ? 'active' : ''}`}
+                        onClick={toggleEve}
+                        aria-pressed={eveEnabled}
+                      >
+                        {eveEnabled ? 'EVE: ON' : 'EVE: OFF'}
+                      </button>
+                    </section>
+                  </section>
                 </div>
-                <span className={
-                  selectedBB84Photon.error ? 'error' :
-                  selectedBB84Photon.matched ? 'matched' : 'discarded'
-                }>
-                  {selectedBB84Photon.error ? 'ERROR' :
-                   selectedBB84Photon.matched ? 'KEY BIT' : 'DISCARDED'}
-                </span>
+
+                <div className="simulation-info-card">
+                  <p className="tag">HOW TO READ THIS RUN</p>
+                  <h3>4 Steps of BB84</h3>
+                  <ol>
+                    <li>
+                      <b>1. Alice prepares</b>
+                      <span>Encodes random 0/1 bits using rectilinear (+) or diagonal (×) polarization.</span>
+                    </li>
+                    <li>
+                      <b>2. Bob measures</b>
+                      <span>Picks a random basis per photon; wrong choices yield random 50/50 bits.</span>
+                    </li>
+                    <li>
+                      <b>3. Basis sifting</b>
+                      <span>They announce bases publicly and keep only matching-basis positions.</span>
+                    </li>
+                    <li>
+                      <b>4. Sample QBER check</b>
+                      <span>25% of sifted bits are compared publicly and discarded; remaining bits go to Key Extraction.</span>
+                    </li>
+                  </ol>
+                  {result && (
+                    <div className="quick-jump-actions">
+                      <button type="button" className="secondary-action" onClick={() => navigate('labs', 'key-pipeline')}>
+                        Open Key Extraction &amp; AES-GCM →
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
 
-              <div className="photon-intelligence-grid">
-                <div className="photon-data-cell">
-                  <p>ALICE · PREPARED</p>
-                  <strong>{photonState(selectedBB84Photon.aliceBit, selectedBB84Photon.aliceBasis)}</strong>
-                  <span>Bit {selectedBB84Photon.aliceBit} · Basis {selectedBB84Photon.aliceBasis}</span>
+              <section className="attack-visualization">
+                <div className="lab-heading">
+                  <p className="tag">SIMULATED CHANNEL OUTPUT</p>
+                  <h2>Transmission Summary &amp; QBER Monitor</h2>
+                  <p>Distinguishes Eve’s incompatible-basis guesses from actual observed bit errors on sifted bits.</p>
                 </div>
-                <div className="photon-data-cell">
-                  <p>EVE · INTERCEPTED</p>
-                  <strong>{selectedBB84Photon.eveBit !== null && selectedBB84Photon.eveBasis
-                    ? photonState(selectedBB84Photon.eveBit, selectedBB84Photon.eveBasis)
-                    : '—'}</strong>
-                  <span>{selectedBB84Photon.eveBit !== null && selectedBB84Photon.eveBasis
-                    ? `Bit ${selectedBB84Photon.eveBit} · Basis ${selectedBB84Photon.eveBasis}`
-                    : 'No interception'}</span>
-                </div>
-                <div className="photon-data-cell">
-                  <p>BOB · MEASURED</p>
-                  <strong>{photonState(selectedBB84Photon.bobBit, selectedBB84Photon.bobBasis)}</strong>
-                  <span>Bit {selectedBB84Photon.bobBit} · Basis {selectedBB84Photon.bobBasis}</span>
-                </div>
-              </div>
 
-              <div className="photon-intelligence-status">
-                <span>{selectedBB84Photon.matched ? '✓' : '↔'}</span>
-                <p>{selectedBB84Photon.matched
-                  ? 'Alice and Bob used matching bases. This photon is retained during sifting.'
-                  : 'Alice and Bob used different bases. This photon is discarded during sifting.'}</p>
-              </div>
-              {result.eveEnabled && (
-                <div className="photon-intelligence-status">
-                  <span>{selectedBB84Photon.eveDisturbed ? '!' : '✓'}</span>
-                  <p>{selectedBB84Photon.eveDisturbed
-                    ? 'Eve measured in a basis incompatible with Alice’s preparation basis; the resent state may differ.'
-                    : 'Eve happened to measure in Alice’s preparation basis for this photon.'}</p>
-                </div>
+                {!result ? (
+                  <div className="monitor-empty">
+                    <span>◉</span>
+                    <p>Click <strong>Initialize BB84 Simulation</strong> above to transmit photons.</p>
+                  </div>
+                ) : (
+                  <>
+                    <div className="attack-stat-grid">
+                      <div className="attack-stat">
+                        <p>PHOTONS SENT / DETECTED</p>
+                        <h3>{result.photons.length} / {result.detectedPhotons}</h3>
+                        <small>Detection rate: {(result.signalDetectionRate * 100).toFixed(1)}%</small>
+                      </div>
+                      <div className="attack-stat">
+                        <p>SIFTED KEY BITS</p>
+                        <h3>{result.siftedPhotons}</h3>
+                        <small>{result.sampleIndices.length} sampled · {result.remainingAliceKey.length} private kept</small>
+                      </div>
+                      <div className="attack-stat">
+                        <p>EVE INCOMPATIBLE BASES</p>
+                        <h3>{result.disturbedPhotons}</h3>
+                        <small>Photons where Eve guessed wrong basis</small>
+                      </div>
+                      <div className="attack-stat">
+                        <p>OBSERVED SIFTED ERRORS</p>
+                        <h3>{result.errors}</h3>
+                        <small>Public sample errors: {result.sampleErrors} / {result.sampleIndices.length} ({result.sampleQber.toFixed(1)}%)</small>
+                      </div>
+                    </div>
+
+                    <div className="qber-monitor">
+                      <div className="qber-heading">
+                        <div>
+                          <p className="tag">SECURITY METRIC (SIMULATED)</p>
+                          <h3>Quantum Bit Error Rate (QBER)</h3>
+                        </div>
+                        <strong>{result.qber.toFixed(1)}%</strong>
+                      </div>
+
+                      <div className="qber-track">
+                        <div
+                          className={`qber-fill ${result.qber >= 15 ? 'qber-danger' : ''}`}
+                          style={{ width: `${Math.min(result.qber, 100)}%` }}
+                        />
+                      </div>
+
+                      <div className="qber-details">
+                        <span>0% (Clean)</span>
+                        <span>15% Demo Alert Threshold</span>
+                        <span>25% Ideal Eve Expected</span>
+                      </div>
+
+                      <p className="qber-explanation">
+                        Full sifted QBER = ({result.errors} ÷ {result.siftedPhotons}) × 100 = {result.qber.toFixed(1)}% ·
+                        25% public sample QBER = {result.sampleQber.toFixed(1)}% (finite samples fluctuate).
+                      </p>
+                    </div>
+
+                    <div
+                      className={`security-alert ${
+                        result.securityStatus === 'DISTURBANCE_DETECTED'
+                          ? 'alert-danger'
+                          : result.securityStatus === 'EVE_DISABLED' && result.attackMode === 'none'
+                            ? 'alert-safe'
+                            : 'alert-warning'
+                      }`}
+                    >
+                      <span className="alert-symbol">
+                        {result.securityStatus === 'DISTURBANCE_DETECTED'
+                          ? '⚠'
+                          : result.attackMode !== 'none'
+                            ? '!'
+                            : '✓'}
+                      </span>
+                      <div>
+                        <h3>
+                          {result.attackMode !== 'none' && result.attackMode !== 'intercept-resend'
+                            ? `Illustrative Toy Stealth Mode (${ATTACK_MODE_LABELS[result.attackMode]})`
+                            : securityHeadline(result.securityStatus)}
+                        </h3>
+                        <p>
+                          {result.attackMode !== 'none' && result.attackMode !== 'intercept-resend'
+                            ? 'Notice QBER stayed low in this toy model! Visit Threat Intelligence Lab to inspect real multi-attack telemetry from the 8,000-row Kaggle dataset.'
+                            : securityExplanation(result.securityStatus)}
+                        </p>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </section>
+
+              {result && (
+                <section className="results">
+                  <div className="results-toolbar">
+                    <div>
+                      <h2>Photon Transmission Log</h2>
+                      <p className="result-description">
+                        Showing {filteredPhotons.length} of {result.photons.length} photons (click any row to trace in Photon Inspector).
+                      </p>
+                    </div>
+                    <div className="results-filters">
+                      <button
+                        type="button"
+                        className={`filter-pill ${tableFilter === 'all' ? 'active' : ''}`}
+                        onClick={() => setTableFilter('all')}
+                      >
+                        All ({result.photons.length})
+                      </button>
+                      <button
+                        type="button"
+                        className={`filter-pill ${tableFilter === 'key' ? 'active' : ''}`}
+                        onClick={() => setTableFilter('key')}
+                      >
+                        Key Bits ({result.siftedPhotons - result.errors})
+                      </button>
+                      <button
+                        type="button"
+                        className={`filter-pill ${tableFilter === 'errors' ? 'active' : ''}`}
+                        onClick={() => setTableFilter('errors')}
+                      >
+                        Errors ({result.errors})
+                      </button>
+                      <button
+                        type="button"
+                        className="filter-pill"
+                        onClick={() => setShowAllPhotons(prev => !prev)}
+                      >
+                        {showAllPhotons ? 'Show First 12' : `Show All ${result.photons.length}`}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="table-container">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Photon</th>
+                          <th>Alice</th>
+                          <th>Eve</th>
+                          <th>Bob</th>
+                          <th>Result</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredPhotons.map(photon => (
+                          <tr
+                            key={photon.id}
+                            className={selectedBB84PhotonId === photon.id ? 'selected-row' : ''}
+                            onClick={() => {
+                              handlePhotonSelect(photon.id)
+                              navigate('photons')
+                            }}
+                          >
+                            <td>#{photon.id}</td>
+                            <td>
+                              {photonSymbol(photon.aliceBit, photon.aliceBasis)}{' '}
+                              <small>{photon.aliceBasis}</small>
+                            </td>
+                            <td>
+                              {photon.eveBit !== null && photon.eveBasis
+                                ? (
+                                  <>
+                                    {photonSymbol(photon.eveBit, photon.eveBasis)}{' '}
+                                    <small>{photon.eveBasis}</small>
+                                  </>
+                                )
+                                : '—'}
+                            </td>
+                            <td>
+                              {photonSymbol(photon.bobBit, photon.bobBasis)}{' '}
+                              <small>{photon.bobBasis}</small>
+                            </td>
+                            <td>
+                              <span className={photon.error ? 'error' : photon.matched ? 'matched' : 'discarded'}>
+                                {photon.error ? 'ERROR' : photon.matched ? 'KEY BIT' : photon.detected ? 'DISCARDED' : 'LOST'}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
               )}
-              {selectedBB84Photon.matched && (
-                <div className="photon-intelligence-status">
-                  <span>{selectedBB84Photon.error ? '!' : '✓'}</span>
-                  <p>{selectedBB84Photon.error
-                    ? 'Bob’s sifted bit differs from Alice’s bit.'
-                    : 'Bob’s sifted bit matches Alice’s bit.'}</p>
-                </div>
-              )}
-
-              {/* STAGE 20 · LIVE QUANTUM STATE INSPECTOR */}
-              <div className="quantum-state-inspector">
-                <div className="quantum-state-inspector-heading">
-                  <div>
-                    <p className="tag">STAGE 20 · STATE TRACE</p>
-                    <h3>Live Quantum State Inspector</h3>
-                  </div>
-                  <span className="state-trace-live">PHOTON #{selectedBB84Photon.id}</span>
-                </div>
-
-                <div className="quantum-state-timeline">
-                  <div className="quantum-state-step alice-step">
-                    <span className="quantum-state-step-number">01</span>
-                    <div className="quantum-state-step-copy">
-                      <strong>Alice prepares</strong>
-                      <span>{photonState(selectedBB84Photon.aliceBit, selectedBB84Photon.aliceBasis)} · Bit {selectedBB84Photon.aliceBit} · Basis {selectedBB84Photon.aliceBasis}</span>
-                      <small>Original polarization state</small>
-                    </div>
-                    <b>PREPARED</b>
-                  </div>
-
-                  <div className="quantum-state-connector" />
-
-                  <div className={`quantum-state-step eve-step ${result.eveEnabled ? 'step-active' : 'step-muted'}`}>
-                    <span className="quantum-state-step-number">02</span>
-                    <div className="quantum-state-step-copy">
-                      <strong>{result.eveEnabled ? 'Eve measures & resends' : 'Eve is not intercepting'}</strong>
-                      <span>{result.eveEnabled && selectedBB84Photon.eveBit !== null && selectedBB84Photon.eveBasis
-                        ? `${photonState(selectedBB84Photon.eveBit, selectedBB84Photon.eveBasis)} · Bit ${selectedBB84Photon.eveBit} · Basis ${selectedBB84Photon.eveBasis}`
-                        : result.eveEnabled ? 'No Eve measurement data available' : 'Photon passes through the channel'}</span>
-                      <small>{result.eveEnabled
-                        ? selectedBB84Photon.eveDisturbed
-                          ? 'Eve used an incompatible basis; the resent state may differ.'
-                          : 'Eve used Alice’s preparation basis for this photon.'
-                        : 'No intercept-and-resend operation in this run.'}</small>
-                    </div>
-                    <b>{result.eveEnabled ? (selectedBB84Photon.eveDisturbed ? 'DISTURBED' : 'MEASURED') : 'BYPASSED'}</b>
-                  </div>
-
-                  <div className="quantum-state-connector" />
-
-                  <div className="quantum-state-step bob-step">
-                    <span className="quantum-state-step-number">03</span>
-                    <div className="quantum-state-step-copy">
-                      <strong>Bob measures</strong>
-                      <span>{photonState(selectedBB84Photon.bobBit, selectedBB84Photon.bobBasis)} · Bit {selectedBB84Photon.bobBit} · Basis {selectedBB84Photon.bobBasis}</span>
-                      <small>{selectedBB84Photon.matched
-                        ? 'Bob chose the same basis as Alice.'
-                        : 'Bob chose a different basis from Alice.'}</small>
-                    </div>
-                    <b>MEASURED</b>
-                  </div>
-
-                  <div className="quantum-state-connector" />
-
-                  <div className={`quantum-state-step sift-step ${selectedBB84Photon.matched ? 'step-active' : 'step-muted'}`}>
-                    <span className="quantum-state-step-number">04</span>
-                    <div className="quantum-state-step-copy">
-                      <strong>{selectedBB84Photon.matched ? 'Sifting: keep this bit' : 'Sifting: discard this bit'}</strong>
-                      <span>{selectedBB84Photon.matched
-                        ? selectedBB84Photon.error ? 'Basis matched · bit mismatch' : 'Basis matched · bit agrees'
-                        : 'Basis mismatch · excluded from sifted key'}</span>
-                      <small>{selectedBB84Photon.matched
-                        ? selectedBB84Photon.error
-                          ? 'This retained position contributes an observed sifted-key error.'
-                          : 'This retained position agrees with Alice’s bit.'
-                        : 'Different-basis measurements are removed during basis reconciliation.'}</small>
-                    </div>
-                    <b>{selectedBB84Photon.matched ? (selectedBB84Photon.error ? 'ERROR' : 'RETAINED') : 'DISCARDED'}</b>
-                  </div>
-                </div>
-                <p className="quantum-state-footnote">Educational model: the trace reports the simulator’s recorded BB84 bits and bases. It is not a physical photon-state measurement.</p>
-              </div>
             </div>
           )}
-        </section>
 
-                  </div>
-        )}
+          {activeWorkspace === 'network' && (
+            <div className="workspace-page network-page">
+              <div className="page-heading">
+                <p className="tag">WORKSPACE / 02</p>
+                <h1>Live 3D Quantum Network</h1>
+                <p>
+                  Initialize BB84 or toggle Eve directly here, drag to rotate, and click any photon sphere on the
+                  lower rail to compare Alice’s prepared polarization against Bob’s measured polarization.
+                </p>
+              </div>
+              <div className="network-workspace-card">
+                <Suspense fallback={<div className="scene-loading">Loading interactive 3D quantum channel...</div>}>
+                  <QuantumScene3D
+                    eveEnabled={eveEnabled}
+                    result={result}
+                    animationKey={animationKey}
+                    selectedPhotonId={selectedBB84PhotonId}
+                    onPhotonSelect={handlePhotonSelect}
+                    onInitialize={() => runSimulation()}
+                    onToggleEve={() => {
+                      const nextMode: AttackMode = attackMode === 'none' ? 'intercept-resend' : 'none'
+                      setAttackMode(nextMode)
+                      runSimulation(nextMode)
+                    }}
+                    selectedPhoton={selectedBB84Photon}
+                  />
+                </Suspense>
+              </div>
 
-        {activeWorkspace === 'analytics' && (
-          <div className="workspace-page"><div className="page-heading"><p className="tag">WORKSPACE / 04</p><h1>QBER Analytics</h1><p>Review the observed sifted-key error rate and sample statistics.</p></div>
-{/* STAGE 21 · INTERACTIVE QBER ANALYTICS */}
-        <section className="qber-analytics">
-          <div className="lab-heading">
-            <p className="tag">STAGE 21 · SECURITY TELEMETRY</p>
-            <h2>QBER Analytics Dashboard</h2>
-            <p>Inspect the observed sifted-key error rate and the sample statistics behind this BB84 run.</p>
-          </div>
-
-          {!result ? (
-            <div className="monitor-empty">
-              <span>▥</span>
-              <p>Initialize BB84 to generate analytics from a simulation.</p>
+              {selectedBB84Photon && (
+                <div className="network-selected-bar">
+                  <span>
+                    Inspecting <strong>Photon #{selectedBB84Photon.id}</strong> — Alice:{' '}
+                    {photonSymbol(selectedBB84Photon.aliceBit, selectedBB84Photon.aliceBasis)} ({selectedBB84Photon.aliceBasis}) →
+                    Bob: {photonSymbol(selectedBB84Photon.bobBit, selectedBB84Photon.bobBasis)} ({selectedBB84Photon.bobBasis})
+                  </span>
+                  <button type="button" className="secondary-action" onClick={() => navigate('photons')}>
+                    View Full 4-Step Trace →
+                  </button>
+                </div>
+              )}
             </div>
-          ) : (() => {
-            const sifted = result.photons.filter(photon => photon.matched)
-            const observedErrors = sifted.filter(photon => photon.error).length
-            const observedQber = sifted.length ? (observedErrors / sifted.length) * 100 : 0
-            const matchedRate = (sifted.length / result.photons.length) * 100
-            const expected = result.eveEnabled ? 25 : 0
-            const qberWidth = Math.max(0, Math.min(observedQber, 100))
-            return (
-              <>
-                <div className="qber-analytics-grid">
-                  <article className="qber-analytics-card featured">
-                    <span>OBSERVED QBER</span>
-                    <strong>{observedQber.toFixed(1)}<small>%</small></strong>
-                    <div className="analytics-meter"><i style={{ width: `${qberWidth}%` }} /></div>
-                    <small>{observedErrors} errors / {sifted.length} sifted bits</small>
-                  </article>
-                  <article className="qber-analytics-card">
-                    <span>SIFTED KEY</span>
-                    <strong>{sifted.length}<small> / {result.photons.length}</small></strong>
-                    <small>{matchedRate.toFixed(1)}% of transmitted photons retained</small>
-                  </article>
-                  <article className="qber-analytics-card">
-                    <span>EXPECTED REFERENCE</span>
-                    <strong>~{expected}<small>%</small></strong>
-                    <small>{result.eveEnabled ? 'Ideal full intercept-and-resend expectation' : 'No Eve attack configured'}</small>
-                  </article>
-                  <article className="qber-analytics-card">
-                    <span>INCOMPATIBLE EVE BASES</span>
-                    <strong>{result.disturbedPhotons}</strong>
-                    <small>{result.eveEnabled ? 'Eve measurements incompatible with Alice basis' : 'Eve is disabled'}</small>
-                  </article>
+          )}
+
+          {activeWorkspace === 'photons' && (
+            <div className="workspace-page">
+              <div className="page-heading">
+                <p className="tag">WORKSPACE / 03</p>
+                <h1>Photon State Inspector</h1>
+                <p>Inspect the step-by-step BB84 bits, bases, interception, and sifting outcome for any photon.</p>
+              </div>
+
+              <section className="photon-intelligence">
+                <div className="lab-heading">
+                  <p className="tag">LIVE PHOTON TRACE</p>
+                  <h2>Photon Intelligence</h2>
+                  <p>Pick any photon from the current simulation run (photons #1–#12 are also animated in the 3D Network).</p>
                 </div>
 
-                <div className="qber-analytics-detail">
-                  <div className="analytics-comparison">
-                    <div className="analytics-title-row"><h3>Observed vs reference</h3><span>THIS RUN</span></div>
-                    <div className="analytics-bar-row">
-                      <label>Observed QBER <b>{observedQber.toFixed(1)}%</b></label>
-                      <div className="analytics-track"><i className={observedQber >= 15 ? 'over-limit' : ''} style={{ width: `${qberWidth}%` }} /></div>
-                    </div>
-                    <div className="analytics-bar-row">
-                      <label>Ideal Eve reference <b>~{expected}%</b></label>
-                      <div className="analytics-track"><i className="reference-bar" style={{ width: `${expected}%` }} /></div>
-                    </div>
-                    <div className="analytics-bar-row">
-                      <label>Demo alert level <b>15%</b></label>
-                      <div className="analytics-track"><i className="threshold-bar" style={{ width: '15%' }} /></div>
-                    </div>
-                  </div>
-                  <div className="analytics-verdict">
-                    <span className="tag">SAMPLE ASSESSMENT</span>
-                    <h3>{result.securityStatus === 'DISTURBANCE_DETECTED' ? 'Disturbance detected' : result.securityStatus === 'INSUFFICIENT_DATA' ? 'Insufficient sample' : result.securityStatus === 'EVE_DISABLED' ? 'Eve disabled' : 'No strong evidence'}</h3>
-                    <p>{result.securityStatus === 'DISTURBANCE_DETECTED'
-                      ? 'This run crossed the simulator’s 15% demonstration alert level. Do not accept this simulated key.'
-                      : result.securityStatus === 'INSUFFICIENT_DATA'
-                        ? 'The sifted sample is too small for the simulator to make a meaningful assessment.'
-                        : result.securityStatus === 'EVE_DISABLED'
-                          ? 'No intercept-and-resend attacker was enabled for this run.'
-                          : 'This sample did not cross the demonstration alert level. That does not prove the channel is secure.'}</p>
+                <div className="photon-picker">
+                  <label htmlFor="photon-picker-select">SELECT PHOTON TO INSPECT</label>
+                  <div className="photon-picker-controls">
+                    <select
+                      id="photon-picker-select"
+                      value={photonPickerId ?? ''}
+                      onChange={event => {
+                        const val = event.target.value === '' ? null : Number(event.target.value)
+                        setPhotonPickerId(val)
+                        setSelectedBB84PhotonId(val)
+                      }}
+                      disabled={!result}
+                    >
+                      {!result && <option value="">Run a simulation first</option>}
+                      {result?.photons.map(photon => (
+                        <option key={photon.id} value={photon.id}>
+                          Photon #{photon.id} — {photon.error ? 'ERROR' : photon.matched ? 'KEY BIT' : photon.detected ? 'DISCARDED' : 'LOST'}
+                        </option>
+                      ))}
+                    </select>
+                    {!result && (
+                      <button type="button" className="photon-picker-button" onClick={() => runSimulation()}>
+                        RUN SIMULATION <span>→</span>
+                      </button>
+                    )}
                   </div>
                 </div>
-                <p className="analytics-footnote">Educational estimate only: ideal full intercept-and-resend produces about 25% QBER on sifted bits on average; finite samples fluctuate. The 15% line is a demo alert threshold, not a universal BB84 security threshold.</p>
-              </>
-            )
-          })()}
-        </section>
 
+                {!result || !selectedBB84Photon ? (
+                  <div className="monitor-empty">
+                    <span>◉</span>
+                    <p>Initialize a BB84 simulation to load photon state traces.</p>
                   </div>
-        )}
+                ) : (
+                  <div className="photon-intelligence-card">
+                    <div className="photon-intelligence-title">
+                      <div>
+                        <p className="tag">SELECTED TRANSMISSION</p>
+                        <h3>Photon #{selectedBB84Photon.id}</h3>
+                      </div>
+                      <span className={selectedBB84Photon.error ? 'error' : selectedBB84Photon.matched ? 'matched' : 'discarded'}>
+                        {selectedBB84Photon.error ? 'ERROR' : selectedBB84Photon.matched ? 'KEY BIT' : selectedBB84Photon.detected ? 'DISCARDED' : 'LOST'}
+                      </span>
+                    </div>
 
-        {activeWorkspace === 'labs' && (
-          <div className="workspace-page"><div className="page-heading"><p className="tag">WORKSPACE / 05</p><h1>Quantum Laboratory</h1><p>Explore polarization, measurement, key generation, protocol steps, and validation tools.</p></div>
-{/* QUANTUM LABORATORY */}
+                    <div className="photon-intelligence-grid">
+                      <div className="photon-data-cell">
+                        <p>ALICE · PREPARED</p>
+                        <strong>{photonSymbol(selectedBB84Photon.aliceBit, selectedBB84Photon.aliceBasis)}</strong>
+                        <span>Bit {selectedBB84Photon.aliceBit} · Basis {selectedBB84Photon.aliceBasis}</span>
+                      </div>
+                      <div className="photon-data-cell">
+                        <p>EVE · INTERCEPTED</p>
+                        <strong>
+                          {selectedBB84Photon.eveBit !== null && selectedBB84Photon.eveBasis
+                            ? photonSymbol(selectedBB84Photon.eveBit, selectedBB84Photon.eveBasis)
+                            : '—'}
+                        </strong>
+                        <span>
+                          {selectedBB84Photon.eveBit !== null && selectedBB84Photon.eveBasis
+                            ? `Bit ${selectedBB84Photon.eveBit} · Basis ${selectedBB84Photon.eveBasis}`
+                            : 'No interception'}
+                        </span>
+                      </div>
+                      <div className="photon-data-cell">
+                        <p>BOB · MEASURED</p>
+                        <strong>{photonSymbol(selectedBB84Photon.bobBit, selectedBB84Photon.bobBasis)}</strong>
+                        <span>Bit {selectedBB84Photon.bobBit} · Basis {selectedBB84Photon.bobBasis}</span>
+                      </div>
+                    </div>
 
-        <section className="quantum-lab">
+                    <div className="quantum-state-inspector">
+                      <div className="quantum-state-inspector-heading">
+                        <div>
+                          <p className="tag">STATE TRACE</p>
+                          <h3>4-Step Quantum State Timeline</h3>
+                        </div>
+                        <span className="state-trace-live">PHOTON #{selectedBB84Photon.id}</span>
+                      </div>
 
-          <div className="lab-heading">
-            <p className="tag">INTERACTIVE EXPERIMENT</p>
-            <h2>Quantum Laboratory</h2>
-            <p>
-              Explore the four polarization states used
-              in the BB84 quantum cryptography protocol.
-              Select a photon to inspect its quantum state.
-            </p>
-          </div>
+                      <div className="quantum-state-timeline">
+                        <div className="quantum-state-step alice-step">
+                          <span className="quantum-state-step-number">01</span>
+                          <div className="quantum-state-step-copy">
+                            <strong>Alice prepares</strong>
+                            <span>{photonSymbol(selectedBB84Photon.aliceBit, selectedBB84Photon.aliceBasis)} · Bit {selectedBB84Photon.aliceBit} · Basis {selectedBB84Photon.aliceBasis}</span>
+                            <small>Encoded polarization state</small>
+                          </div>
+                          <b>PREPARED</b>
+                        </div>
 
-          <div className="polarization-grid">
+                        <div className="quantum-state-connector" />
 
-            {POLARIZATION_STATES.map(state => (
+                        <div className={`quantum-state-step eve-step ${result.eveEnabled ? 'step-active' : 'step-muted'}`}>
+                          <span className="quantum-state-step-number">02</span>
+                          <div className="quantum-state-step-copy">
+                            <strong>{result.eveEnabled ? 'Eve interacts' : 'Eve bypassed'}</strong>
+                            <span>
+                              {selectedBB84Photon.eveBit !== null && selectedBB84Photon.eveBasis
+                                ? `${photonSymbol(selectedBB84Photon.eveBit, selectedBB84Photon.eveBasis)} · Bit ${selectedBB84Photon.eveBit} · Basis ${selectedBB84Photon.eveBasis}`
+                                : 'No active measurement by Eve'}
+                            </span>
+                            <small>
+                              {selectedBB84Photon.eveDisturbed
+                                ? 'Eve picked an incompatible basis and disturbed the quantum state.'
+                                : result.eveEnabled
+                                  ? 'Eve did not disturb this photon’s basis.'
+                                  : 'Clean fiber link.'}
+                            </small>
+                          </div>
+                          <b>{selectedBB84Photon.eveDisturbed ? 'DISTURBED' : result.eveEnabled ? 'OBSERVED' : 'BYPASSED'}</b>
+                        </div>
 
-              <button
-                key={state.id}
-                type="button"
-                className={`polarization-card ${
-                  selectedPhoton === state.id ? 'selected' : ''
-                }`}
-                onClick={() => setSelectedPhoton(state.id)}
-                aria-pressed={selectedPhoton === state.id}
-              >
+                        <div className="quantum-state-connector" />
 
-                <span className="photon-symbol">
-                  {state.symbol}
-                </span>
+                        <div className="quantum-state-step bob-step">
+                          <span className="quantum-state-step-number">03</span>
+                          <div className="quantum-state-step-copy">
+                            <strong>Bob measures</strong>
+                            <span>{photonSymbol(selectedBB84Photon.bobBit, selectedBB84Photon.bobBasis)} · Bit {selectedBB84Photon.bobBit} · Basis {selectedBB84Photon.bobBasis}</span>
+                            <small>
+                              {selectedBB84Photon.channelNoiseFlipped
+                                ? 'Simulated fiber noise flipped Bob’s measured bit.'
+                                : selectedBB84Photon.matched
+                                  ? 'Bob chose Alice’s basis.'
+                                  : 'Bob chose the other basis.'}
+                            </small>
+                          </div>
+                          <b>{selectedBB84Photon.detected ? 'MEASURED' : 'LOST'}</b>
+                        </div>
 
-                <h3>{state.name}</h3>
+                        <div className="quantum-state-connector" />
 
-                <span className="state-basis">
-                  {state.basis} BASIS
-                </span>
-
-                <p>Bit: {state.bit}</p>
-
-              </button>
-
-            ))}
-
-          </div>
-
-          <div className="photon-inspector">
-
-            <p className="tag">SELECTED PHOTON</p>
-
-            <div className="inspector-content">
-
-              <div className="inspector-symbol">
-                {selectedState.symbol}
-              </div>
-
-              <div>
-                <h3>{selectedState.name}</h3>
-                <p>{selectedState.description}</p>
-                <p>Polarization: {selectedState.angle}</p>
-                <p>Measurement basis: {selectedState.basis}</p>
-                <p>Classical bit: {selectedState.bit}</p>
-              </div>
-
-              <div className="quantum-ket">
-                {selectedState.ket}
-              </div>
-
+                        <div className={`quantum-state-step sift-step ${selectedBB84Photon.matched ? 'step-active' : 'step-muted'}`}>
+                          <span className="quantum-state-step-number">04</span>
+                          <div className="quantum-state-step-copy">
+                            <strong>{selectedBB84Photon.matched ? 'Sifting: keep bit' : 'Sifting: discard bit'}</strong>
+                            <span>
+                              {selectedBB84Photon.matched
+                                ? selectedBB84Photon.error ? 'Basis matched · bit mismatch (QBER error)' : 'Basis matched · bit agrees'
+                                : 'Basis mismatch or missed detection · excluded'}
+                            </span>
+                            <small>Only matching-basis detections enter the sifted key.</small>
+                          </div>
+                          <b>{selectedBB84Photon.matched ? (selectedBB84Photon.error ? 'ERROR' : 'RETAINED') : 'DISCARDED'}</b>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </section>
             </div>
+          )}
 
-          </div>
+          {activeWorkspace === 'analytics' && (
+            <div className="workspace-page">
+              <div className="page-heading">
+                <p className="tag">WORKSPACE / 04</p>
+                <h1>Threat Intelligence Lab</h1>
+                <p>Explore the real 8,000-row Kaggle QKD attack dataset and benchmark multi-feature detection vs. QBER-only alarms.</p>
+              </div>
 
-        </section>
+              <ThreatDetectorLab />
+            </div>
+          )}
 
-        <MeasurementLab />
-        <KeyGenerationLab result={result} />
-        <ErrorCorrectionLab result={result} />
-        <ProtocolExplorer />
-        <ProjectInfo />
-        <ValidationLab result={result} />
+          {activeWorkspace === 'labs' && (
+            <div className="workspace-page">
+              <div className="page-heading">
+                <p className="tag">WORKSPACE / 05</p>
+                <h1>Quantum Laboratory</h1>
+                <p>Explore polarization physics, extract &amp; encrypt with BB84 keys, and run statistical tests.</p>
+              </div>
 
-                  </div>
-        )}
+              <div className="lab-subtabs" role="tablist" aria-label="Laboratory sections">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeLabTab === 'polarization'}
+                  className={`lab-subtab ${activeLabTab === 'polarization' ? 'active' : ''}`}
+                  onClick={() => setActiveLabTab('polarization')}
+                >
+                  1. Polarization &amp; Measurement
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeLabTab === 'key-pipeline'}
+                  className={`lab-subtab ${activeLabTab === 'key-pipeline' ? 'active' : ''}`}
+                  onClick={() => setActiveLabTab('key-pipeline')}
+                >
+                  2. Key Extraction &amp; AES-GCM
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeLabTab === 'validation'}
+                  className={`lab-subtab ${activeLabTab === 'validation' ? 'active' : ''}`}
+                  onClick={() => setActiveLabTab('validation')}
+                >
+                  3. Monte Carlo Validation
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeLabTab === 'guide'}
+                  className={`lab-subtab ${activeLabTab === 'guide' ? 'active' : ''}`}
+                  onClick={() => setActiveLabTab('guide')}
+                >
+                  4. Protocol Guide &amp; Docs
+                </button>
+              </div>
 
+              {activeLabTab === 'polarization' && (
+                <>
+                  <section className="quantum-lab">
+                    <div className="lab-heading">
+                      <p className="tag">FUNDAMENTALS</p>
+                      <h2>Four BB84 Polarization States</h2>
+                      <p>Select a state to see its angle, basis (+ or ×), classical bit, and Dirac ket notation.</p>
+                    </div>
+
+                    <div className="polarization-grid">
+                      {POLARIZATION_STATES.map(state => (
+                        <button
+                          key={state.id}
+                          type="button"
+                          className={`polarization-card ${selectedPhoton === state.id ? 'selected' : ''}`}
+                          onClick={() => setSelectedPhoton(state.id)}
+                          aria-pressed={selectedPhoton === state.id}
+                        >
+                          <span className="photon-symbol">{state.symbol}</span>
+                          <h3>{state.name}</h3>
+                          <span className="state-basis">{state.basis} BASIS</span>
+                          <p>Bit: {state.bit}</p>
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="photon-inspector">
+                      <p className="tag">SELECTED PHOTON</p>
+                      <div className="inspector-content">
+                        <div className="inspector-symbol">{selectedState.symbol}</div>
+                        <div>
+                          <h3>{selectedState.name}</h3>
+                          <p>{selectedState.description}</p>
+                          <p>Polarization: {selectedState.angle}</p>
+                          <p>Measurement basis: {selectedState.basis}</p>
+                          <p>Classical bit: {selectedState.bit}</p>
+                        </div>
+                        <div className="quantum-ket">{selectedState.ket}</div>
+                      </div>
+                    </div>
+                  </section>
+                  <MeasurementLab />
+                </>
+              )}
+
+              {activeLabTab === 'key-pipeline' && (
+                <>
+                  <KeyGenerationLab result={result} onRunSimulation={() => runSimulation()} />
+                  <ErrorCorrectionLab
+                    key={result?.runId ?? 'empty'}
+                    result={result}
+                    onRunSimulation={() => runSimulation()}
+                  />
+                </>
+              )}
+
+              {activeLabTab === 'validation' && <ValidationLab result={result} />}
+
+              {activeLabTab === 'guide' && (
+                <>
+                  <ProtocolExplorer />
+                  <ProjectInfo />
+                </>
+              )}
+            </div>
+          )}
         </main>
-        <footer className="app-footer">Q-SHIELD · EDUCATIONAL BB84 SIMULATOR <span>BUILT FOR EXPLORATION</span></footer>
+
+        <footer className="app-footer">
+          <span>Q-SHIELD · EDUCATIONAL BB84 SIMULATOR &amp; KAGGLE QKD TELEMETRY LAB</span>
+          <span>CLIENT-SIDE ONLY · NOT PHYSICAL QUANTUM HARDWARE</span>
+        </footer>
       </div>
     </div>
   )

@@ -1,0 +1,2155 @@
+{
+  "source": {
+    "file": "qkd_dataset_randomized.csv",
+    "origin": "Kaggle dataset sattwiksarkar999/qkd-attack-dataset (supplied by user)",
+    "generatedBy": "scripts/build-dataset.mjs",
+    "seed": 20261200
+  },
+  "profile": {
+    "rows": 8000,
+    "rawDataLines": 8000,
+    "columns": [
+      "Sifted_Key_Length",
+      "QBER",
+      "Measurement_entropy",
+      "Signal_detection_rate",
+      "Decoy_detection_rate",
+      "Avg_Photon_time",
+      "Whole_key_time",
+      "Arrival_var",
+      "Arrival_dev",
+      "Label"
+    ],
+    "numericColumns": [
+      "Sifted_Key_Length",
+      "QBER",
+      "Measurement_entropy",
+      "Signal_detection_rate",
+      "Decoy_detection_rate",
+      "Avg_Photon_time",
+      "Whole_key_time",
+      "Arrival_var",
+      "Arrival_dev"
+    ],
+    "labelColumn": "Label",
+    "missingValues": 0,
+    "invalidValues": 0,
+    "duplicateRows": 0,
+    "classCounts": {
+      "combined_attack": 1000,
+      "detector_blinding_attack": 1000,
+      "mitm_attack": 1000,
+      "normal": 1000,
+      "pns_attack": 1000,
+      "rng_attack": 1000,
+      "trojan_horse_attack": 1000,
+      "wavelength_dependent_trojan_attack": 1000
+    },
+    "featureProfile": {
+      "Sifted_Key_Length": {
+        "min": 147,
+        "max": 415,
+        "mean": 304.859,
+        "usedInModel": true
+      },
+      "QBER": {
+        "min": 0,
+        "max": 0.383399,
+        "mean": 0.133833,
+        "usedInModel": true
+      },
+      "Measurement_entropy": {
+        "min": 0.768377,
+        "max": 1,
+        "mean": 0.984161,
+        "usedInModel": true
+      },
+      "Signal_detection_rate": {
+        "min": 0.261667,
+        "max": 0.649167,
+        "mean": 0.508013,
+        "usedInModel": true
+      },
+      "Decoy_detection_rate": {
+        "min": 0.238751,
+        "max": 0.66893,
+        "mean": 0.494943,
+        "usedInModel": true
+      },
+      "Avg_Photon_time": {
+        "min": 0.065738,
+        "max": 0.0750915,
+        "mean": 0.0699845,
+        "usedInModel": false
+      },
+      "Whole_key_time": {
+        "min": 35.0095,
+        "max": 99.9873,
+        "mean": 67.7269,
+        "usedInModel": false
+      },
+      "Arrival_var": {
+        "min": 0.000284109,
+        "max": 0.00053915,
+        "mean": 0.000399048,
+        "usedInModel": false
+      },
+      "Arrival_dev": {
+        "min": 0.0168555,
+        "max": 0.0232196,
+        "mean": 0.0199592,
+        "usedInModel": false
+      }
+    },
+    "leakageNote": "No column is a direct encoding of Label. Timing features (Avg_Photon_time, Whole_key_time, Arrival_var, Arrival_dev) show near-identical class means and are excluded from the model."
+  },
+  "classMeans": {
+    "combined_attack": {
+      "Sifted_Key_Length": 253.151,
+      "QBER": 0.300858,
+      "Measurement_entropy": 0.997199,
+      "Signal_detection_rate": 0.421624,
+      "Decoy_detection_rate": 0.411436,
+      "Avg_Photon_time": 0.0700002,
+      "Whole_key_time": 67.0661,
+      "Arrival_var": 0.000398608,
+      "Arrival_dev": 0.0199461
+    },
+    "detector_blinding_attack": {
+      "Sifted_Key_Length": 180.822,
+      "QBER": 0.0199571,
+      "Measurement_entropy": 0.996069,
+      "Signal_detection_rate": 0.300933,
+      "Decoy_detection_rate": 0.293189,
+      "Avg_Photon_time": 0.0699256,
+      "Whole_key_time": 67.8057,
+      "Arrival_var": 0.000399742,
+      "Arrival_dev": 0.0199672
+    },
+    "mitm_attack": {
+      "Sifted_Key_Length": 288.733,
+      "QBER": 0.270302,
+      "Measurement_entropy": 0.997517,
+      "Signal_detection_rate": 0.481924,
+      "Decoy_detection_rate": 0.469537,
+      "Avg_Photon_time": 0.0699926,
+      "Whole_key_time": 67.3509,
+      "Arrival_var": 0.000397945,
+      "Arrival_dev": 0.0199315
+    },
+    "normal": {
+      "Sifted_Key_Length": 361.021,
+      "QBER": 0.0197914,
+      "Measurement_entropy": 0.997959,
+      "Signal_detection_rate": 0.601498,
+      "Decoy_detection_rate": 0.585158,
+      "Avg_Photon_time": 0.0700074,
+      "Whole_key_time": 66.9675,
+      "Arrival_var": 0.000399704,
+      "Arrival_dev": 0.0199786
+    },
+    "pns_attack": {
+      "Sifted_Key_Length": 324.891,
+      "QBER": 0.0200588,
+      "Measurement_entropy": 0.997766,
+      "Signal_detection_rate": 0.541446,
+      "Decoy_detection_rate": 0.528235,
+      "Avg_Photon_time": 0.0699696,
+      "Whole_key_time": 68.3118,
+      "Arrival_var": 0.000398869,
+      "Arrival_dev": 0.0199569
+    },
+    "rng_attack": {
+      "Sifted_Key_Length": 361.45,
+      "QBER": 0.0199107,
+      "Measurement_entropy": 0.890899,
+      "Signal_detection_rate": 0.602153,
+      "Decoy_detection_rate": 0.586523,
+      "Avg_Photon_time": 0.0699732,
+      "Whole_key_time": 68.4411,
+      "Arrival_var": 0.000399812,
+      "Arrival_dev": 0.0199814
+    },
+    "trojan_horse_attack": {
+      "Sifted_Key_Length": 361.031,
+      "QBER": 0.200244,
+      "Measurement_entropy": 0.998052,
+      "Signal_detection_rate": 0.602093,
+      "Decoy_detection_rate": 0.586323,
+      "Avg_Photon_time": 0.0699996,
+      "Whole_key_time": 67.5564,
+      "Arrival_var": 0.000398485,
+      "Arrival_dev": 0.0199479
+    },
+    "wavelength_dependent_trojan_attack": {
+      "Sifted_Key_Length": 307.775,
+      "QBER": 0.219538,
+      "Measurement_entropy": 0.997824,
+      "Signal_detection_rate": 0.512437,
+      "Decoy_detection_rate": 0.499148,
+      "Avg_Photon_time": 0.0700079,
+      "Whole_key_time": 68.3157,
+      "Arrival_var": 0.000399222,
+      "Arrival_dev": 0.0199639
+    }
+  },
+  "model": {
+    "type": "Gaussian Naive Bayes",
+    "features": [
+      "QBER",
+      "Measurement_entropy",
+      "Signal_detection_rate",
+      "Decoy_detection_rate",
+      "Sifted_Key_Length"
+    ],
+    "trainRows": 6400,
+    "testRows": 1600,
+    "params": {
+      "combined_attack": {
+        "QBER": [
+          0.301352,
+          0.000860315
+        ],
+        "Measurement_entropy": [
+          0.997261,
+          0.0000140815
+        ],
+        "Signal_detection_rate": [
+          0.421494,
+          0.000203617
+        ],
+        "Decoy_detection_rate": [
+          0.411269,
+          0.000549713
+        ],
+        "Sifted_Key_Length": [
+          252.954,
+          180.464
+        ]
+      },
+      "detector_blinding_attack": {
+        "QBER": [
+          0.0201474,
+          0.0000994974
+        ],
+        "Measurement_entropy": [
+          0.996214,
+          0.0000311221
+        ],
+        "Signal_detection_rate": [
+          0.301018,
+          0.000169739
+        ],
+        "Decoy_detection_rate": [
+          0.293488,
+          0.000319525
+        ],
+        "Sifted_Key_Length": [
+          180.976,
+          154.638
+        ]
+      },
+      "mitm_attack": {
+        "QBER": [
+          0.270077,
+          0.000662992
+        ],
+        "Measurement_entropy": [
+          0.99749,
+          0.0000106055
+        ],
+        "Signal_detection_rate": [
+          0.482229,
+          0.000204379
+        ],
+        "Decoy_detection_rate": [
+          0.469195,
+          0.000566668
+        ],
+        "Sifted_Key_Length": [
+          288.994,
+          220.489
+        ]
+      },
+      "normal": {
+        "QBER": [
+          0.0197456,
+          0.0000537014
+        ],
+        "Measurement_entropy": [
+          0.997903,
+          0.0000089737
+        ],
+        "Signal_detection_rate": [
+          0.60119,
+          0.000220763
+        ],
+        "Decoy_detection_rate": [
+          0.5852,
+          0.000869355
+        ],
+        "Sifted_Key_Length": [
+          360.8,
+          238
+        ]
+      },
+      "pns_attack": {
+        "QBER": [
+          0.020164,
+          0.0000591383
+        ],
+        "Measurement_entropy": [
+          0.997731,
+          0.0000090125
+        ],
+        "Signal_detection_rate": [
+          0.541141,
+          0.000210473
+        ],
+        "Decoy_detection_rate": [
+          0.527144,
+          0.000806418
+        ],
+        "Sifted_Key_Length": [
+          324.491,
+          257.617
+        ]
+      },
+      "rng_attack": {
+        "QBER": [
+          0.0198937,
+          0.0000542567
+        ],
+        "Measurement_entropy": [
+          0.891417,
+          0.000791543
+        ],
+        "Signal_detection_rate": [
+          0.602055,
+          0.000212104
+        ],
+        "Decoy_detection_rate": [
+          0.586455,
+          0.000841622
+        ],
+        "Sifted_Key_Length": [
+          361.406,
+          258.384
+        ]
+      },
+      "trojan_horse_attack": {
+        "QBER": [
+          0.20026,
+          0.00043505
+        ],
+        "Measurement_entropy": [
+          0.998034,
+          0.00000823751
+        ],
+        "Signal_detection_rate": [
+          0.602617,
+          0.000194182
+        ],
+        "Decoy_detection_rate": [
+          0.587085,
+          0.000853894
+        ],
+        "Sifted_Key_Length": [
+          361.515,
+          247.642
+        ]
+      },
+      "wavelength_dependent_trojan_attack": {
+        "QBER": [
+          0.219601,
+          0.000543716
+        ],
+        "Measurement_entropy": [
+          0.997848,
+          0.00000998412
+        ],
+        "Signal_detection_rate": [
+          0.512133,
+          0.000187967
+        ],
+        "Decoy_detection_rate": [
+          0.498905,
+          0.000667967
+        ],
+        "Sifted_Key_Length": [
+          307.495,
+          218.37
+        ]
+      }
+    }
+  },
+  "metrics": {
+    "accuracy": 0.966875,
+    "correct": 1547,
+    "perClass": {
+      "combined_attack": {
+        "recall": 0.97,
+        "precision": 0.979798,
+        "support": 200
+      },
+      "detector_blinding_attack": {
+        "recall": 1,
+        "precision": 1,
+        "support": 200
+      },
+      "mitm_attack": {
+        "recall": 0.925,
+        "precision": 0.89372,
+        "support": 200
+      },
+      "normal": {
+        "recall": 0.975,
+        "precision": 0.95122,
+        "support": 200
+      },
+      "pns_attack": {
+        "recall": 0.95,
+        "precision": 0.984456,
+        "support": 200
+      },
+      "rng_attack": {
+        "recall": 1,
+        "precision": 0.990099,
+        "support": 200
+      },
+      "trojan_horse_attack": {
+        "recall": 1,
+        "precision": 0.995025,
+        "support": 200
+      },
+      "wavelength_dependent_trojan_attack": {
+        "recall": 0.915,
+        "precision": 0.943299,
+        "support": 200
+      }
+    },
+    "confusion": {
+      "combined_attack": {
+        "combined_attack": 194,
+        "detector_blinding_attack": 0,
+        "mitm_attack": 6,
+        "normal": 0,
+        "pns_attack": 0,
+        "rng_attack": 0,
+        "trojan_horse_attack": 0,
+        "wavelength_dependent_trojan_attack": 0
+      },
+      "detector_blinding_attack": {
+        "combined_attack": 0,
+        "detector_blinding_attack": 200,
+        "mitm_attack": 0,
+        "normal": 0,
+        "pns_attack": 0,
+        "rng_attack": 0,
+        "trojan_horse_attack": 0,
+        "wavelength_dependent_trojan_attack": 0
+      },
+      "mitm_attack": {
+        "combined_attack": 4,
+        "detector_blinding_attack": 0,
+        "mitm_attack": 185,
+        "normal": 0,
+        "pns_attack": 0,
+        "rng_attack": 0,
+        "trojan_horse_attack": 0,
+        "wavelength_dependent_trojan_attack": 11
+      },
+      "normal": {
+        "combined_attack": 0,
+        "detector_blinding_attack": 0,
+        "mitm_attack": 0,
+        "normal": 195,
+        "pns_attack": 3,
+        "rng_attack": 2,
+        "trojan_horse_attack": 0,
+        "wavelength_dependent_trojan_attack": 0
+      },
+      "pns_attack": {
+        "combined_attack": 0,
+        "detector_blinding_attack": 0,
+        "mitm_attack": 0,
+        "normal": 10,
+        "pns_attack": 190,
+        "rng_attack": 0,
+        "trojan_horse_attack": 0,
+        "wavelength_dependent_trojan_attack": 0
+      },
+      "rng_attack": {
+        "combined_attack": 0,
+        "detector_blinding_attack": 0,
+        "mitm_attack": 0,
+        "normal": 0,
+        "pns_attack": 0,
+        "rng_attack": 200,
+        "trojan_horse_attack": 0,
+        "wavelength_dependent_trojan_attack": 0
+      },
+      "trojan_horse_attack": {
+        "combined_attack": 0,
+        "detector_blinding_attack": 0,
+        "mitm_attack": 0,
+        "normal": 0,
+        "pns_attack": 0,
+        "rng_attack": 0,
+        "trojan_horse_attack": 200,
+        "wavelength_dependent_trojan_attack": 0
+      },
+      "wavelength_dependent_trojan_attack": {
+        "combined_attack": 0,
+        "detector_blinding_attack": 0,
+        "mitm_attack": 16,
+        "normal": 0,
+        "pns_attack": 0,
+        "rng_attack": 0,
+        "trojan_horse_attack": 1,
+        "wavelength_dependent_trojan_attack": 183
+      }
+    },
+    "binary": {
+      "naiveBayes": {
+        "detectionRate": 0.992857,
+        "falsePositiveRate": 0.025,
+        "tp": 1390,
+        "fp": 5,
+        "tn": 195,
+        "fn": 10,
+        "perClassFlagRate": {
+          "combined_attack": 1,
+          "detector_blinding_attack": 1,
+          "mitm_attack": 1,
+          "normal": 0.025,
+          "pns_attack": 0.95,
+          "rng_attack": 1,
+          "trojan_horse_attack": 1,
+          "wavelength_dependent_trojan_attack": 1
+        }
+      },
+      "qberOnlyRule": {
+        "threshold": 0.15,
+        "detectionRate": 0.57,
+        "falsePositiveRate": 0,
+        "tp": 798,
+        "fp": 0,
+        "tn": 200,
+        "fn": 602,
+        "perClassFlagRate": {
+          "combined_attack": 1,
+          "detector_blinding_attack": 0,
+          "mitm_attack": 1,
+          "normal": 0,
+          "pns_attack": 0,
+          "rng_attack": 0,
+          "trojan_horse_attack": 0.99,
+          "wavelength_dependent_trojan_attack": 1
+        }
+      }
+    }
+  },
+  "sampleRows": [
+    {
+      "label": "combined_attack",
+      "QBER": 0.248927,
+      "Measurement_entropy": 0.999668,
+      "Signal_detection_rate": 0.409167,
+      "Decoy_detection_rate": 0.382574,
+      "Sifted_Key_Length": 233
+    },
+    {
+      "label": "combined_attack",
+      "QBER": 0.306452,
+      "Measurement_entropy": 0.996197,
+      "Signal_detection_rate": 0.415,
+      "Decoy_detection_rate": 0.4052,
+      "Sifted_Key_Length": 248
+    },
+    {
+      "label": "combined_attack",
+      "QBER": 0.274131,
+      "Measurement_entropy": 0.999731,
+      "Signal_detection_rate": 0.414167,
+      "Decoy_detection_rate": 0.406358,
+      "Sifted_Key_Length": 259
+    },
+    {
+      "label": "combined_attack",
+      "QBER": 0.271654,
+      "Measurement_entropy": 0.998882,
+      "Signal_detection_rate": 0.403333,
+      "Decoy_detection_rate": 0.419664,
+      "Sifted_Key_Length": 254
+    },
+    {
+      "label": "combined_attack",
+      "QBER": 0.328947,
+      "Measurement_entropy": 0.999112,
+      "Signal_detection_rate": 0.403333,
+      "Decoy_detection_rate": 0.363176,
+      "Sifted_Key_Length": 228
+    },
+    {
+      "label": "combined_attack",
+      "QBER": 0.306513,
+      "Measurement_entropy": 0.999989,
+      "Signal_detection_rate": 0.44,
+      "Decoy_detection_rate": 0.41695,
+      "Sifted_Key_Length": 261
+    },
+    {
+      "label": "combined_attack",
+      "QBER": 0.2607,
+      "Measurement_entropy": 0.999902,
+      "Signal_detection_rate": 0.425,
+      "Decoy_detection_rate": 0.408193,
+      "Sifted_Key_Length": 257
+    },
+    {
+      "label": "combined_attack",
+      "QBER": 0.340996,
+      "Measurement_entropy": 0.997616,
+      "Signal_detection_rate": 0.4175,
+      "Decoy_detection_rate": 0.388799,
+      "Sifted_Key_Length": 261
+    },
+    {
+      "label": "combined_attack",
+      "QBER": 0.303279,
+      "Measurement_entropy": 0.996071,
+      "Signal_detection_rate": 0.4175,
+      "Decoy_detection_rate": 0.381346,
+      "Sifted_Key_Length": 244
+    },
+    {
+      "label": "combined_attack",
+      "QBER": 0.315353,
+      "Measurement_entropy": 0.994516,
+      "Signal_detection_rate": 0.430833,
+      "Decoy_detection_rate": 0.438371,
+      "Sifted_Key_Length": 241
+    },
+    {
+      "label": "combined_attack",
+      "QBER": 0.269531,
+      "Measurement_entropy": 0.999956,
+      "Signal_detection_rate": 0.396667,
+      "Decoy_detection_rate": 0.405629,
+      "Sifted_Key_Length": 256
+    },
+    {
+      "label": "combined_attack",
+      "QBER": 0.277108,
+      "Measurement_entropy": 0.996635,
+      "Signal_detection_rate": 0.400833,
+      "Decoy_detection_rate": 0.367385,
+      "Sifted_Key_Length": 249
+    },
+    {
+      "label": "combined_attack",
+      "QBER": 0.295547,
+      "Measurement_entropy": 0.993736,
+      "Signal_detection_rate": 0.411667,
+      "Decoy_detection_rate": 0.388314,
+      "Sifted_Key_Length": 247
+    },
+    {
+      "label": "combined_attack",
+      "QBER": 0.340659,
+      "Measurement_entropy": 0.997201,
+      "Signal_detection_rate": 0.449167,
+      "Decoy_detection_rate": 0.408383,
+      "Sifted_Key_Length": 273
+    },
+    {
+      "label": "combined_attack",
+      "QBER": 0.293907,
+      "Measurement_entropy": 0.999546,
+      "Signal_detection_rate": 0.426667,
+      "Decoy_detection_rate": 0.442612,
+      "Sifted_Key_Length": 279
+    },
+    {
+      "label": "combined_attack",
+      "QBER": 0.296429,
+      "Measurement_entropy": 0.991703,
+      "Signal_detection_rate": 0.4525,
+      "Decoy_detection_rate": 0.458457,
+      "Sifted_Key_Length": 280
+    },
+    {
+      "label": "combined_attack",
+      "QBER": 0.319502,
+      "Measurement_entropy": 0.997204,
+      "Signal_detection_rate": 0.4075,
+      "Decoy_detection_rate": 0.392601,
+      "Sifted_Key_Length": 241
+    },
+    {
+      "label": "combined_attack",
+      "QBER": 0.308642,
+      "Measurement_entropy": 0.994606,
+      "Signal_detection_rate": 0.4125,
+      "Decoy_detection_rate": 0.420689,
+      "Sifted_Key_Length": 243
+    },
+    {
+      "label": "combined_attack",
+      "QBER": 0.338182,
+      "Measurement_entropy": 0.997242,
+      "Signal_detection_rate": 0.43,
+      "Decoy_detection_rate": 0.422902,
+      "Sifted_Key_Length": 275
+    },
+    {
+      "label": "combined_attack",
+      "QBER": 0.272727,
+      "Measurement_entropy": 0.997463,
+      "Signal_detection_rate": 0.429167,
+      "Decoy_detection_rate": 0.442433,
+      "Sifted_Key_Length": 253
+    },
+    {
+      "label": "combined_attack",
+      "QBER": 0.356846,
+      "Measurement_entropy": 0.984732,
+      "Signal_detection_rate": 0.388333,
+      "Decoy_detection_rate": 0.358416,
+      "Sifted_Key_Length": 241
+    },
+    {
+      "label": "combined_attack",
+      "QBER": 0.297398,
+      "Measurement_entropy": 0.99991,
+      "Signal_detection_rate": 0.410833,
+      "Decoy_detection_rate": 0.402776,
+      "Sifted_Key_Length": 269
+    },
+    {
+      "label": "combined_attack",
+      "QBER": 0.298361,
+      "Measurement_entropy": 0.99434,
+      "Signal_detection_rate": 0.466667,
+      "Decoy_detection_rate": 0.430545,
+      "Sifted_Key_Length": 305
+    },
+    {
+      "label": "combined_attack",
+      "QBER": 0.320988,
+      "Measurement_entropy": 0.991076,
+      "Signal_detection_rate": 0.421667,
+      "Decoy_detection_rate": 0.42083,
+      "Sifted_Key_Length": 243
+    },
+    {
+      "label": "combined_attack",
+      "QBER": 0.289063,
+      "Measurement_entropy": 0.999824,
+      "Signal_detection_rate": 0.423333,
+      "Decoy_detection_rate": 0.430112,
+      "Sifted_Key_Length": 256
+    },
+    {
+      "label": "detector_blinding_attack",
+      "QBER": 0.016949,
+      "Measurement_entropy": 0.999977,
+      "Signal_detection_rate": 0.301667,
+      "Decoy_detection_rate": 0.278237,
+      "Sifted_Key_Length": 177
+    },
+    {
+      "label": "detector_blinding_attack",
+      "QBER": 0.021858,
+      "Measurement_entropy": 0.999461,
+      "Signal_detection_rate": 0.304167,
+      "Decoy_detection_rate": 0.302319,
+      "Sifted_Key_Length": 183
+    },
+    {
+      "label": "detector_blinding_attack",
+      "QBER": 0.025253,
+      "Measurement_entropy": 0.999338,
+      "Signal_detection_rate": 0.301667,
+      "Decoy_detection_rate": 0.275646,
+      "Sifted_Key_Length": 198
+    },
+    {
+      "label": "detector_blinding_attack",
+      "QBER": 0.020833,
+      "Measurement_entropy": 0.999922,
+      "Signal_detection_rate": 0.305,
+      "Decoy_detection_rate": 0.299039,
+      "Sifted_Key_Length": 192
+    },
+    {
+      "label": "detector_blinding_attack",
+      "QBER": 0,
+      "Measurement_entropy": 0.976559,
+      "Signal_detection_rate": 0.295833,
+      "Decoy_detection_rate": 0.283273,
+      "Sifted_Key_Length": 178
+    },
+    {
+      "label": "detector_blinding_attack",
+      "QBER": 0.016393,
+      "Measurement_entropy": 0.996357,
+      "Signal_detection_rate": 0.28,
+      "Decoy_detection_rate": 0.26357,
+      "Sifted_Key_Length": 183
+    },
+    {
+      "label": "detector_blinding_attack",
+      "QBER": 0.015873,
+      "Measurement_entropy": 0.999818,
+      "Signal_detection_rate": 0.299167,
+      "Decoy_detection_rate": 0.285574,
+      "Sifted_Key_Length": 189
+    },
+    {
+      "label": "detector_blinding_attack",
+      "QBER": 0.022472,
+      "Measurement_entropy": 0.992611,
+      "Signal_detection_rate": 0.291667,
+      "Decoy_detection_rate": 0.288347,
+      "Sifted_Key_Length": 178
+    },
+    {
+      "label": "detector_blinding_attack",
+      "QBER": 0.014151,
+      "Measurement_entropy": 0.999743,
+      "Signal_detection_rate": 0.309167,
+      "Decoy_detection_rate": 0.303477,
+      "Sifted_Key_Length": 212
+    },
+    {
+      "label": "detector_blinding_attack",
+      "QBER": 0.033708,
+      "Measurement_entropy": 0.990874,
+      "Signal_detection_rate": 0.295,
+      "Decoy_detection_rate": 0.291112,
+      "Sifted_Key_Length": 178
+    },
+    {
+      "label": "detector_blinding_attack",
+      "QBER": 0.005291,
+      "Measurement_entropy": 0.99901,
+      "Signal_detection_rate": 0.3125,
+      "Decoy_detection_rate": 0.323725,
+      "Sifted_Key_Length": 189
+    },
+    {
+      "label": "detector_blinding_attack",
+      "QBER": 0.012121,
+      "Measurement_entropy": 0.997853,
+      "Signal_detection_rate": 0.279167,
+      "Decoy_detection_rate": 0.29106,
+      "Sifted_Key_Length": 165
+    },
+    {
+      "label": "detector_blinding_attack",
+      "QBER": 0.010526,
+      "Measurement_entropy": 0.997121,
+      "Signal_detection_rate": 0.298333,
+      "Decoy_detection_rate": 0.278636,
+      "Sifted_Key_Length": 190
+    },
+    {
+      "label": "detector_blinding_attack",
+      "QBER": 0.005917,
+      "Measurement_entropy": 0.999773,
+      "Signal_detection_rate": 0.281667,
+      "Decoy_detection_rate": 0.287761,
+      "Sifted_Key_Length": 169
+    },
+    {
+      "label": "detector_blinding_attack",
+      "QBER": 0.020305,
+      "Measurement_entropy": 0.999535,
+      "Signal_detection_rate": 0.3175,
+      "Decoy_detection_rate": 0.30018,
+      "Sifted_Key_Length": 197
+    },
+    {
+      "label": "detector_blinding_attack",
+      "QBER": 0.005464,
+      "Measurement_entropy": 0.98424,
+      "Signal_detection_rate": 0.2975,
+      "Decoy_detection_rate": 0.279583,
+      "Sifted_Key_Length": 183
+    },
+    {
+      "label": "detector_blinding_attack",
+      "QBER": 0.047337,
+      "Measurement_entropy": 0.999368,
+      "Signal_detection_rate": 0.289167,
+      "Decoy_detection_rate": 0.270274,
+      "Sifted_Key_Length": 169
+    },
+    {
+      "label": "detector_blinding_attack",
+      "QBER": 0.023529,
+      "Measurement_entropy": 0.989993,
+      "Signal_detection_rate": 0.296667,
+      "Decoy_detection_rate": 0.283939,
+      "Sifted_Key_Length": 170
+    },
+    {
+      "label": "detector_blinding_attack",
+      "QBER": 0.005714,
+      "Measurement_entropy": 0.99148,
+      "Signal_detection_rate": 0.310833,
+      "Decoy_detection_rate": 0.285375,
+      "Sifted_Key_Length": 175
+    },
+    {
+      "label": "detector_blinding_attack",
+      "QBER": 0.017544,
+      "Measurement_entropy": 0.999383,
+      "Signal_detection_rate": 0.2925,
+      "Decoy_detection_rate": 0.271325,
+      "Sifted_Key_Length": 171
+    },
+    {
+      "label": "detector_blinding_attack",
+      "QBER": 0.017442,
+      "Measurement_entropy": 0.992085,
+      "Signal_detection_rate": 0.293333,
+      "Decoy_detection_rate": 0.267765,
+      "Sifted_Key_Length": 172
+    },
+    {
+      "label": "detector_blinding_attack",
+      "QBER": 0.011299,
+      "Measurement_entropy": 0.999977,
+      "Signal_detection_rate": 0.29,
+      "Decoy_detection_rate": 0.263204,
+      "Sifted_Key_Length": 177
+    },
+    {
+      "label": "detector_blinding_attack",
+      "QBER": 0.035714,
+      "Measurement_entropy": 0.9997,
+      "Signal_detection_rate": 0.2975,
+      "Decoy_detection_rate": 0.28762,
+      "Sifted_Key_Length": 196
+    },
+    {
+      "label": "detector_blinding_attack",
+      "QBER": 0.022936,
+      "Measurement_entropy": 0.999028,
+      "Signal_detection_rate": 0.3325,
+      "Decoy_detection_rate": 0.308056,
+      "Sifted_Key_Length": 218
+    },
+    {
+      "label": "detector_blinding_attack",
+      "QBER": 0.035294,
+      "Measurement_entropy": 0.987885,
+      "Signal_detection_rate": 0.304167,
+      "Decoy_detection_rate": 0.292138,
+      "Sifted_Key_Length": 170
+    },
+    {
+      "label": "mitm_attack",
+      "QBER": 0.273684,
+      "Measurement_entropy": 0.999565,
+      "Signal_detection_rate": 0.496667,
+      "Decoy_detection_rate": 0.505286,
+      "Sifted_Key_Length": 285
+    },
+    {
+      "label": "mitm_attack",
+      "QBER": 0.268551,
+      "Measurement_entropy": 0.998477,
+      "Signal_detection_rate": 0.475,
+      "Decoy_detection_rate": 0.480538,
+      "Sifted_Key_Length": 283
+    },
+    {
+      "label": "mitm_attack",
+      "QBER": 0.262411,
+      "Measurement_entropy": 0.999855,
+      "Signal_detection_rate": 0.455,
+      "Decoy_detection_rate": 0.415364,
+      "Sifted_Key_Length": 282
+    },
+    {
+      "label": "mitm_attack",
+      "QBER": 0.288194,
+      "Measurement_entropy": 0.993171,
+      "Signal_detection_rate": 0.464167,
+      "Decoy_detection_rate": 0.460917,
+      "Sifted_Key_Length": 288
+    },
+    {
+      "label": "mitm_attack",
+      "QBER": 0.283737,
+      "Measurement_entropy": 0.9993,
+      "Signal_detection_rate": 0.494167,
+      "Decoy_detection_rate": 0.509932,
+      "Sifted_Key_Length": 289
+    },
+    {
+      "label": "mitm_attack",
+      "QBER": 0.280702,
+      "Measurement_entropy": 0.998925,
+      "Signal_detection_rate": 0.471667,
+      "Decoy_detection_rate": 0.463856,
+      "Sifted_Key_Length": 285
+    },
+    {
+      "label": "mitm_attack",
+      "QBER": 0.223301,
+      "Measurement_entropy": 0.999388,
+      "Signal_detection_rate": 0.485,
+      "Decoy_detection_rate": 0.464074,
+      "Sifted_Key_Length": 309
+    },
+    {
+      "label": "mitm_attack",
+      "QBER": 0.302158,
+      "Measurement_entropy": 0.999403,
+      "Signal_detection_rate": 0.466667,
+      "Decoy_detection_rate": 0.488981,
+      "Sifted_Key_Length": 278
+    },
+    {
+      "label": "mitm_attack",
+      "QBER": 0.261029,
+      "Measurement_entropy": 0.999961,
+      "Signal_detection_rate": 0.465833,
+      "Decoy_detection_rate": 0.477612,
+      "Sifted_Key_Length": 272
+    },
+    {
+      "label": "mitm_attack",
+      "QBER": 0.314754,
+      "Measurement_entropy": 0.996578,
+      "Signal_detection_rate": 0.4825,
+      "Decoy_detection_rate": 0.463583,
+      "Sifted_Key_Length": 305
+    },
+    {
+      "label": "mitm_attack",
+      "QBER": 0.24911,
+      "Measurement_entropy": 0.995967,
+      "Signal_detection_rate": 0.480833,
+      "Decoy_detection_rate": 0.490908,
+      "Sifted_Key_Length": 281
+    },
+    {
+      "label": "mitm_attack",
+      "QBER": 0.260563,
+      "Measurement_entropy": 0.999857,
+      "Signal_detection_rate": 0.461667,
+      "Decoy_detection_rate": 0.441318,
+      "Sifted_Key_Length": 284
+    },
+    {
+      "label": "mitm_attack",
+      "QBER": 0.326531,
+      "Measurement_entropy": 0.992476,
+      "Signal_detection_rate": 0.488333,
+      "Decoy_detection_rate": 0.499467,
+      "Sifted_Key_Length": 294
+    },
+    {
+      "label": "mitm_attack",
+      "QBER": 0.242958,
+      "Measurement_entropy": 0.9971,
+      "Signal_detection_rate": 0.456667,
+      "Decoy_detection_rate": 0.47247,
+      "Sifted_Key_Length": 284
+    },
+    {
+      "label": "mitm_attack",
+      "QBER": 0.289855,
+      "Measurement_entropy": 0.999962,
+      "Signal_detection_rate": 0.468333,
+      "Decoy_detection_rate": 0.469118,
+      "Sifted_Key_Length": 276
+    },
+    {
+      "label": "mitm_attack",
+      "QBER": 0.298137,
+      "Measurement_entropy": 0.99663,
+      "Signal_detection_rate": 0.4925,
+      "Decoy_detection_rate": 0.500938,
+      "Sifted_Key_Length": 322
+    },
+    {
+      "label": "mitm_attack",
+      "QBER": 0.275168,
+      "Measurement_entropy": 0.990589,
+      "Signal_detection_rate": 0.501667,
+      "Decoy_detection_rate": 0.493722,
+      "Sifted_Key_Length": 298
+    },
+    {
+      "label": "mitm_attack",
+      "QBER": 0.239286,
+      "Measurement_entropy": 0.997643,
+      "Signal_detection_rate": 0.481667,
+      "Decoy_detection_rate": 0.457571,
+      "Sifted_Key_Length": 280
+    },
+    {
+      "label": "mitm_attack",
+      "QBER": 0.281457,
+      "Measurement_entropy": 0.998449,
+      "Signal_detection_rate": 0.4825,
+      "Decoy_detection_rate": 0.484814,
+      "Sifted_Key_Length": 302
+    },
+    {
+      "label": "mitm_attack",
+      "QBER": 0.1875,
+      "Measurement_entropy": 1,
+      "Signal_detection_rate": 0.45,
+      "Decoy_detection_rate": 0.4327,
+      "Sifted_Key_Length": 224
+    },
+    {
+      "label": "mitm_attack",
+      "QBER": 0.241007,
+      "Measurement_entropy": 0.996974,
+      "Signal_detection_rate": 0.47,
+      "Decoy_detection_rate": 0.453415,
+      "Sifted_Key_Length": 278
+    },
+    {
+      "label": "mitm_attack",
+      "QBER": 0.28223,
+      "Measurement_entropy": 0.999291,
+      "Signal_detection_rate": 0.485,
+      "Decoy_detection_rate": 0.508071,
+      "Sifted_Key_Length": 287
+    },
+    {
+      "label": "mitm_attack",
+      "QBER": 0.279863,
+      "Measurement_entropy": 0.99858,
+      "Signal_detection_rate": 0.484167,
+      "Decoy_detection_rate": 0.50069,
+      "Sifted_Key_Length": 293
+    },
+    {
+      "label": "mitm_attack",
+      "QBER": 0.273927,
+      "Measurement_entropy": 0.995084,
+      "Signal_detection_rate": 0.510833,
+      "Decoy_detection_rate": 0.462298,
+      "Sifted_Key_Length": 303
+    },
+    {
+      "label": "mitm_attack",
+      "QBER": 0.276873,
+      "Measurement_entropy": 0.997787,
+      "Signal_detection_rate": 0.475833,
+      "Decoy_detection_rate": 0.433288,
+      "Sifted_Key_Length": 307
+    },
+    {
+      "label": "normal",
+      "QBER": 0.019943,
+      "Measurement_entropy": 0.99507,
+      "Signal_detection_rate": 0.594167,
+      "Decoy_detection_rate": 0.565897,
+      "Sifted_Key_Length": 351
+    },
+    {
+      "label": "normal",
+      "QBER": 0.032258,
+      "Measurement_entropy": 0.999696,
+      "Signal_detection_rate": 0.6075,
+      "Decoy_detection_rate": 0.621474,
+      "Sifted_Key_Length": 341
+    },
+    {
+      "label": "normal",
+      "QBER": 0.019774,
+      "Measurement_entropy": 0.997696,
+      "Signal_detection_rate": 0.596667,
+      "Decoy_detection_rate": 0.61655,
+      "Sifted_Key_Length": 354
+    },
+    {
+      "label": "normal",
+      "QBER": 0.016304,
+      "Measurement_entropy": 0.998956,
+      "Signal_detection_rate": 0.5875,
+      "Decoy_detection_rate": 0.549431,
+      "Sifted_Key_Length": 368
+    },
+    {
+      "label": "normal",
+      "QBER": 0.018919,
+      "Measurement_entropy": 0.996963,
+      "Signal_detection_rate": 0.5875,
+      "Decoy_detection_rate": 0.535754,
+      "Sifted_Key_Length": 370
+    },
+    {
+      "label": "normal",
+      "QBER": 0.026316,
+      "Measurement_entropy": 0.999605,
+      "Signal_detection_rate": 0.590833,
+      "Decoy_detection_rate": 0.592372,
+      "Sifted_Key_Length": 342
+    },
+    {
+      "label": "normal",
+      "QBER": 0.014124,
+      "Measurement_entropy": 0.999977,
+      "Signal_detection_rate": 0.581667,
+      "Decoy_detection_rate": 0.554529,
+      "Sifted_Key_Length": 354
+    },
+    {
+      "label": "normal",
+      "QBER": 0.011834,
+      "Measurement_entropy": 1,
+      "Signal_detection_rate": 0.585833,
+      "Decoy_detection_rate": 0.601044,
+      "Sifted_Key_Length": 338
+    },
+    {
+      "label": "normal",
+      "QBER": 0.017857,
+      "Measurement_entropy": 0.999361,
+      "Signal_detection_rate": 0.579167,
+      "Decoy_detection_rate": 0.577228,
+      "Sifted_Key_Length": 336
+    },
+    {
+      "label": "normal",
+      "QBER": 0.008086,
+      "Measurement_entropy": 0.999953,
+      "Signal_detection_rate": 0.625833,
+      "Decoy_detection_rate": 0.621125,
+      "Sifted_Key_Length": 371
+    },
+    {
+      "label": "normal",
+      "QBER": 0.029973,
+      "Measurement_entropy": 0.990075,
+      "Signal_detection_rate": 0.615,
+      "Decoy_detection_rate": 0.631075,
+      "Sifted_Key_Length": 367
+    },
+    {
+      "label": "normal",
+      "QBER": 0.0271,
+      "Measurement_entropy": 0.997196,
+      "Signal_detection_rate": 0.599167,
+      "Decoy_detection_rate": 0.565042,
+      "Sifted_Key_Length": 369
+    },
+    {
+      "label": "normal",
+      "QBER": 0.023684,
+      "Measurement_entropy": 0.9995,
+      "Signal_detection_rate": 0.585,
+      "Decoy_detection_rate": 0.579584,
+      "Sifted_Key_Length": 380
+    },
+    {
+      "label": "normal",
+      "QBER": 0.013587,
+      "Measurement_entropy": 0.999808,
+      "Signal_detection_rate": 0.618333,
+      "Decoy_detection_rate": 0.61181,
+      "Sifted_Key_Length": 368
+    },
+    {
+      "label": "normal",
+      "QBER": 0.017291,
+      "Measurement_entropy": 0.996829,
+      "Signal_detection_rate": 0.595833,
+      "Decoy_detection_rate": 0.548696,
+      "Sifted_Key_Length": 347
+    },
+    {
+      "label": "normal",
+      "QBER": 0.016713,
+      "Measurement_entropy": 0.996499,
+      "Signal_detection_rate": 0.624167,
+      "Decoy_detection_rate": 0.646084,
+      "Sifted_Key_Length": 359
+    },
+    {
+      "label": "normal",
+      "QBER": 0.014286,
+      "Measurement_entropy": 0.999623,
+      "Signal_detection_rate": 0.594167,
+      "Decoy_detection_rate": 0.554658,
+      "Sifted_Key_Length": 350
+    },
+    {
+      "label": "normal",
+      "QBER": 0.026393,
+      "Measurement_entropy": 0.997263,
+      "Signal_detection_rate": 0.6075,
+      "Decoy_detection_rate": 0.556639,
+      "Sifted_Key_Length": 341
+    },
+    {
+      "label": "normal",
+      "QBER": 0.028169,
+      "Measurement_entropy": 0.999857,
+      "Signal_detection_rate": 0.591667,
+      "Decoy_detection_rate": 0.535087,
+      "Sifted_Key_Length": 355
+    },
+    {
+      "label": "normal",
+      "QBER": 0.02381,
+      "Measurement_entropy": 0.99798,
+      "Signal_detection_rate": 0.6275,
+      "Decoy_detection_rate": 0.56837,
+      "Sifted_Key_Length": 378
+    },
+    {
+      "label": "normal",
+      "QBER": 0.033149,
+      "Measurement_entropy": 0.999449,
+      "Signal_detection_rate": 0.606667,
+      "Decoy_detection_rate": 0.578877,
+      "Sifted_Key_Length": 362
+    },
+    {
+      "label": "normal",
+      "QBER": 0.034682,
+      "Measurement_entropy": 0.999904,
+      "Signal_detection_rate": 0.5875,
+      "Decoy_detection_rate": 0.614781,
+      "Sifted_Key_Length": 346
+    },
+    {
+      "label": "normal",
+      "QBER": 0.016713,
+      "Measurement_entropy": 0.999726,
+      "Signal_detection_rate": 0.586667,
+      "Decoy_detection_rate": 0.560337,
+      "Sifted_Key_Length": 359
+    },
+    {
+      "label": "normal",
+      "QBER": 0.015957,
+      "Measurement_entropy": 0.998693,
+      "Signal_detection_rate": 0.624167,
+      "Decoy_detection_rate": 0.603765,
+      "Sifted_Key_Length": 376
+    },
+    {
+      "label": "normal",
+      "QBER": 0.010899,
+      "Measurement_entropy": 0.999995,
+      "Signal_detection_rate": 0.595833,
+      "Decoy_detection_rate": 0.569381,
+      "Sifted_Key_Length": 367
+    },
+    {
+      "label": "pns_attack",
+      "QBER": 0.025078,
+      "Measurement_entropy": 0.999993,
+      "Signal_detection_rate": 0.531667,
+      "Decoy_detection_rate": 0.546178,
+      "Sifted_Key_Length": 319
+    },
+    {
+      "label": "pns_attack",
+      "QBER": 0.014327,
+      "Measurement_entropy": 0.995014,
+      "Signal_detection_rate": 0.535,
+      "Decoy_detection_rate": 0.558774,
+      "Sifted_Key_Length": 349
+    },
+    {
+      "label": "pns_attack",
+      "QBER": 0.015723,
+      "Measurement_entropy": 0.998601,
+      "Signal_detection_rate": 0.538333,
+      "Decoy_detection_rate": 0.511013,
+      "Sifted_Key_Length": 318
+    },
+    {
+      "label": "pns_attack",
+      "QBER": 0.015576,
+      "Measurement_entropy": 0.999825,
+      "Signal_detection_rate": 0.548333,
+      "Decoy_detection_rate": 0.51117,
+      "Sifted_Key_Length": 321
+    },
+    {
+      "label": "pns_attack",
+      "QBER": 0.025316,
+      "Measurement_entropy": 0.99815,
+      "Signal_detection_rate": 0.550833,
+      "Decoy_detection_rate": 0.547514,
+      "Sifted_Key_Length": 316
+    },
+    {
+      "label": "pns_attack",
+      "QBER": 0.034286,
+      "Measurement_entropy": 0.999976,
+      "Signal_detection_rate": 0.568333,
+      "Decoy_detection_rate": 0.578537,
+      "Sifted_Key_Length": 350
+    },
+    {
+      "label": "pns_attack",
+      "QBER": 0.01462,
+      "Measurement_entropy": 0.999112,
+      "Signal_detection_rate": 0.560833,
+      "Decoy_detection_rate": 0.587045,
+      "Sifted_Key_Length": 342
+    },
+    {
+      "label": "pns_attack",
+      "QBER": 0.009119,
+      "Measurement_entropy": 0.993586,
+      "Signal_detection_rate": 0.533333,
+      "Decoy_detection_rate": 0.54822,
+      "Sifted_Key_Length": 329
+    },
+    {
+      "label": "pns_attack",
+      "QBER": 0.025723,
+      "Measurement_entropy": 0.999396,
+      "Signal_detection_rate": 0.5325,
+      "Decoy_detection_rate": 0.55817,
+      "Sifted_Key_Length": 311
+    },
+    {
+      "label": "pns_attack",
+      "QBER": 0.018293,
+      "Measurement_entropy": 0.999759,
+      "Signal_detection_rate": 0.540833,
+      "Decoy_detection_rate": 0.505244,
+      "Sifted_Key_Length": 328
+    },
+    {
+      "label": "pns_attack",
+      "QBER": 0.023179,
+      "Measurement_entropy": 0.999209,
+      "Signal_detection_rate": 0.526667,
+      "Decoy_detection_rate": 0.517303,
+      "Sifted_Key_Length": 302
+    },
+    {
+      "label": "pns_attack",
+      "QBER": 0.009901,
+      "Measurement_entropy": 0.999929,
+      "Signal_detection_rate": 0.541667,
+      "Decoy_detection_rate": 0.550768,
+      "Sifted_Key_Length": 303
+    },
+    {
+      "label": "pns_attack",
+      "QBER": 0.026471,
+      "Measurement_entropy": 0.988964,
+      "Signal_detection_rate": 0.5725,
+      "Decoy_detection_rate": 0.547531,
+      "Sifted_Key_Length": 340
+    },
+    {
+      "label": "pns_attack",
+      "QBER": 0.005952,
+      "Measurement_entropy": 0.997929,
+      "Signal_detection_rate": 0.543333,
+      "Decoy_detection_rate": 0.504816,
+      "Sifted_Key_Length": 336
+    },
+    {
+      "label": "pns_attack",
+      "QBER": 0.022284,
+      "Measurement_entropy": 0.999323,
+      "Signal_detection_rate": 0.549167,
+      "Decoy_detection_rate": 0.536341,
+      "Sifted_Key_Length": 359
+    },
+    {
+      "label": "pns_attack",
+      "QBER": 0.020588,
+      "Measurement_entropy": 0.999376,
+      "Signal_detection_rate": 0.565,
+      "Decoy_detection_rate": 0.570228,
+      "Sifted_Key_Length": 340
+    },
+    {
+      "label": "pns_attack",
+      "QBER": 0.019718,
+      "Measurement_entropy": 0.999994,
+      "Signal_detection_rate": 0.544167,
+      "Decoy_detection_rate": 0.565839,
+      "Sifted_Key_Length": 355
+    },
+    {
+      "label": "pns_attack",
+      "QBER": 0.012579,
+      "Measurement_entropy": 0.998973,
+      "Signal_detection_rate": 0.525833,
+      "Decoy_detection_rate": 0.531614,
+      "Sifted_Key_Length": 318
+    },
+    {
+      "label": "pns_attack",
+      "QBER": 0.018576,
+      "Measurement_entropy": 0.998444,
+      "Signal_detection_rate": 0.525,
+      "Decoy_detection_rate": 0.508305,
+      "Sifted_Key_Length": 323
+    },
+    {
+      "label": "pns_attack",
+      "QBER": 0.02994,
+      "Measurement_entropy": 0.996868,
+      "Signal_detection_rate": 0.53,
+      "Decoy_detection_rate": 0.521142,
+      "Sifted_Key_Length": 334
+    },
+    {
+      "label": "pns_attack",
+      "QBER": 0.021084,
+      "Measurement_entropy": 0.999345,
+      "Signal_detection_rate": 0.55,
+      "Decoy_detection_rate": 0.557176,
+      "Sifted_Key_Length": 332
+    },
+    {
+      "label": "pns_attack",
+      "QBER": 0.024691,
+      "Measurement_entropy": 0.99535,
+      "Signal_detection_rate": 0.543333,
+      "Decoy_detection_rate": 0.563342,
+      "Sifted_Key_Length": 324
+    },
+    {
+      "label": "pns_attack",
+      "QBER": 0.016556,
+      "Measurement_entropy": 0.998449,
+      "Signal_detection_rate": 0.520833,
+      "Decoy_detection_rate": 0.521575,
+      "Sifted_Key_Length": 302
+    },
+    {
+      "label": "pns_attack",
+      "QBER": 0.009404,
+      "Measurement_entropy": 0.999653,
+      "Signal_detection_rate": 0.54,
+      "Decoy_detection_rate": 0.528535,
+      "Sifted_Key_Length": 319
+    },
+    {
+      "label": "pns_attack",
+      "QBER": 0.03681,
+      "Measurement_entropy": 0.9978,
+      "Signal_detection_rate": 0.5225,
+      "Decoy_detection_rate": 0.493685,
+      "Sifted_Key_Length": 326
+    },
+    {
+      "label": "rng_attack",
+      "QBER": 0.016129,
+      "Measurement_entropy": 0.872579,
+      "Signal_detection_rate": 0.621667,
+      "Decoy_detection_rate": 0.611688,
+      "Sifted_Key_Length": 372
+    },
+    {
+      "label": "rng_attack",
+      "QBER": 0.016129,
+      "Measurement_entropy": 0.865646,
+      "Signal_detection_rate": 0.623333,
+      "Decoy_detection_rate": 0.592129,
+      "Sifted_Key_Length": 372
+    },
+    {
+      "label": "rng_attack",
+      "QBER": 0.026247,
+      "Measurement_entropy": 0.867054,
+      "Signal_detection_rate": 0.5975,
+      "Decoy_detection_rate": 0.57854,
+      "Sifted_Key_Length": 381
+    },
+    {
+      "label": "rng_attack",
+      "QBER": 0.016807,
+      "Measurement_entropy": 0.855603,
+      "Signal_detection_rate": 0.601667,
+      "Decoy_detection_rate": 0.588193,
+      "Sifted_Key_Length": 357
+    },
+    {
+      "label": "rng_attack",
+      "QBER": 0.020408,
+      "Measurement_entropy": 0.874414,
+      "Signal_detection_rate": 0.5875,
+      "Decoy_detection_rate": 0.52955,
+      "Sifted_Key_Length": 343
+    },
+    {
+      "label": "rng_attack",
+      "QBER": 0.013661,
+      "Measurement_entropy": 0.849882,
+      "Signal_detection_rate": 0.591667,
+      "Decoy_detection_rate": 0.55351,
+      "Sifted_Key_Length": 366
+    },
+    {
+      "label": "rng_attack",
+      "QBER": 0.022876,
+      "Measurement_entropy": 0.908178,
+      "Signal_detection_rate": 0.580833,
+      "Decoy_detection_rate": 0.573161,
+      "Sifted_Key_Length": 306
+    },
+    {
+      "label": "rng_attack",
+      "QBER": 0.008621,
+      "Measurement_entropy": 0.869018,
+      "Signal_detection_rate": 0.588333,
+      "Decoy_detection_rate": 0.574968,
+      "Sifted_Key_Length": 348
+    },
+    {
+      "label": "rng_attack",
+      "QBER": 0.017341,
+      "Measurement_entropy": 0.871173,
+      "Signal_detection_rate": 0.581667,
+      "Decoy_detection_rate": 0.59363,
+      "Sifted_Key_Length": 346
+    },
+    {
+      "label": "rng_attack",
+      "QBER": 0.007874,
+      "Measurement_entropy": 0.870444,
+      "Signal_detection_rate": 0.6225,
+      "Decoy_detection_rate": 0.607513,
+      "Sifted_Key_Length": 381
+    },
+    {
+      "label": "rng_attack",
+      "QBER": 0.013089,
+      "Measurement_entropy": 0.866069,
+      "Signal_detection_rate": 0.595,
+      "Decoy_detection_rate": 0.563664,
+      "Sifted_Key_Length": 382
+    },
+    {
+      "label": "rng_attack",
+      "QBER": 0.028011,
+      "Measurement_entropy": 0.873981,
+      "Signal_detection_rate": 0.6125,
+      "Decoy_detection_rate": 0.593005,
+      "Sifted_Key_Length": 357
+    },
+    {
+      "label": "rng_attack",
+      "QBER": 0.011396,
+      "Measurement_entropy": 0.91542,
+      "Signal_detection_rate": 0.614167,
+      "Decoy_detection_rate": 0.633546,
+      "Sifted_Key_Length": 351
+    },
+    {
+      "label": "rng_attack",
+      "QBER": 0.01462,
+      "Measurement_entropy": 0.882716,
+      "Signal_detection_rate": 0.6075,
+      "Decoy_detection_rate": 0.62463,
+      "Sifted_Key_Length": 342
+    },
+    {
+      "label": "rng_attack",
+      "QBER": 0.019886,
+      "Measurement_entropy": 0.94566,
+      "Signal_detection_rate": 0.575,
+      "Decoy_detection_rate": 0.533219,
+      "Sifted_Key_Length": 352
+    },
+    {
+      "label": "rng_attack",
+      "QBER": 0.017143,
+      "Measurement_entropy": 0.888164,
+      "Signal_detection_rate": 0.605833,
+      "Decoy_detection_rate": 0.563929,
+      "Sifted_Key_Length": 350
+    },
+    {
+      "label": "rng_attack",
+      "QBER": 0.021739,
+      "Measurement_entropy": 0.879958,
+      "Signal_detection_rate": 0.594167,
+      "Decoy_detection_rate": 0.587403,
+      "Sifted_Key_Length": 368
+    },
+    {
+      "label": "rng_attack",
+      "QBER": 0.016807,
+      "Measurement_entropy": 0.843906,
+      "Signal_detection_rate": 0.593333,
+      "Decoy_detection_rate": 0.560291,
+      "Sifted_Key_Length": 357
+    },
+    {
+      "label": "rng_attack",
+      "QBER": 0.025424,
+      "Measurement_entropy": 0.887418,
+      "Signal_detection_rate": 0.6025,
+      "Decoy_detection_rate": 0.619711,
+      "Sifted_Key_Length": 354
+    },
+    {
+      "label": "rng_attack",
+      "QBER": 0.016997,
+      "Measurement_entropy": 0.919237,
+      "Signal_detection_rate": 0.6,
+      "Decoy_detection_rate": 0.628534,
+      "Sifted_Key_Length": 353
+    },
+    {
+      "label": "rng_attack",
+      "QBER": 0.008242,
+      "Measurement_entropy": 0.873777,
+      "Signal_detection_rate": 0.601667,
+      "Decoy_detection_rate": 0.597424,
+      "Sifted_Key_Length": 364
+    },
+    {
+      "label": "rng_attack",
+      "QBER": 0.021108,
+      "Measurement_entropy": 0.932527,
+      "Signal_detection_rate": 0.610833,
+      "Decoy_detection_rate": 0.627351,
+      "Sifted_Key_Length": 379
+    },
+    {
+      "label": "rng_attack",
+      "QBER": 0.015625,
+      "Measurement_entropy": 0.901872,
+      "Signal_detection_rate": 0.614167,
+      "Decoy_detection_rate": 0.572308,
+      "Sifted_Key_Length": 384
+    },
+    {
+      "label": "rng_attack",
+      "QBER": 0.019284,
+      "Measurement_entropy": 0.833406,
+      "Signal_detection_rate": 0.605,
+      "Decoy_detection_rate": 0.612225,
+      "Sifted_Key_Length": 363
+    },
+    {
+      "label": "rng_attack",
+      "QBER": 0.022727,
+      "Measurement_entropy": 0.89278,
+      "Signal_detection_rate": 0.6175,
+      "Decoy_detection_rate": 0.61368,
+      "Sifted_Key_Length": 352
+    },
+    {
+      "label": "trojan_horse_attack",
+      "QBER": 0.206186,
+      "Measurement_entropy": 0.999693,
+      "Signal_detection_rate": 0.615833,
+      "Decoy_detection_rate": 0.578009,
+      "Sifted_Key_Length": 388
+    },
+    {
+      "label": "trojan_horse_attack",
+      "QBER": 0.220513,
+      "Measurement_entropy": 0.999526,
+      "Signal_detection_rate": 0.6175,
+      "Decoy_detection_rate": 0.565942,
+      "Sifted_Key_Length": 390
+    },
+    {
+      "label": "trojan_horse_attack",
+      "QBER": 0.18984,
+      "Measurement_entropy": 0.998989,
+      "Signal_detection_rate": 0.609167,
+      "Decoy_detection_rate": 0.615847,
+      "Sifted_Key_Length": 374
+    },
+    {
+      "label": "trojan_horse_attack",
+      "QBER": 0.21902,
+      "Measurement_entropy": 0.99985,
+      "Signal_detection_rate": 0.5775,
+      "Decoy_detection_rate": 0.592738,
+      "Sifted_Key_Length": 347
+    },
+    {
+      "label": "trojan_horse_attack",
+      "QBER": 0.199387,
+      "Measurement_entropy": 0.999566,
+      "Signal_detection_rate": 0.570833,
+      "Decoy_detection_rate": 0.580568,
+      "Sifted_Key_Length": 326
+    },
+    {
+      "label": "trojan_horse_attack",
+      "QBER": 0.194444,
+      "Measurement_entropy": 0.992774,
+      "Signal_detection_rate": 0.585833,
+      "Decoy_detection_rate": 0.5602,
+      "Sifted_Key_Length": 360
+    },
+    {
+      "label": "trojan_horse_attack",
+      "QBER": 0.168675,
+      "Measurement_entropy": 0.999345,
+      "Signal_detection_rate": 0.585833,
+      "Decoy_detection_rate": 0.558395,
+      "Sifted_Key_Length": 332
+    },
+    {
+      "label": "trojan_horse_attack",
+      "QBER": 0.205556,
+      "Measurement_entropy": 0.999644,
+      "Signal_detection_rate": 0.603333,
+      "Decoy_detection_rate": 0.544184,
+      "Sifted_Key_Length": 360
+    },
+    {
+      "label": "trojan_horse_attack",
+      "QBER": 0.190123,
+      "Measurement_entropy": 0.99996,
+      "Signal_detection_rate": 0.616667,
+      "Decoy_detection_rate": 0.590671,
+      "Sifted_Key_Length": 405
+    },
+    {
+      "label": "trojan_horse_attack",
+      "QBER": 0.187179,
+      "Measurement_entropy": 0.998786,
+      "Signal_detection_rate": 0.614167,
+      "Decoy_detection_rate": 0.593389,
+      "Sifted_Key_Length": 390
+    },
+    {
+      "label": "trojan_horse_attack",
+      "QBER": 0.175342,
+      "Measurement_entropy": 0.999995,
+      "Signal_detection_rate": 0.610833,
+      "Decoy_detection_rate": 0.621703,
+      "Sifted_Key_Length": 365
+    },
+    {
+      "label": "trojan_horse_attack",
+      "QBER": 0.232143,
+      "Measurement_entropy": 0.99908,
+      "Signal_detection_rate": 0.575833,
+      "Decoy_detection_rate": 0.584393,
+      "Sifted_Key_Length": 336
+    },
+    {
+      "label": "trojan_horse_attack",
+      "QBER": 0.211864,
+      "Measurement_entropy": 0.999793,
+      "Signal_detection_rate": 0.599167,
+      "Decoy_detection_rate": 0.546753,
+      "Sifted_Key_Length": 354
+    },
+    {
+      "label": "trojan_horse_attack",
+      "QBER": 0.234332,
+      "Measurement_entropy": 0.999566,
+      "Signal_detection_rate": 0.61,
+      "Decoy_detection_rate": 0.565487,
+      "Sifted_Key_Length": 367
+    },
+    {
+      "label": "trojan_horse_attack",
+      "QBER": 0.164345,
+      "Measurement_entropy": 0.999994,
+      "Signal_detection_rate": 0.609167,
+      "Decoy_detection_rate": 0.635151,
+      "Sifted_Key_Length": 359
+    },
+    {
+      "label": "trojan_horse_attack",
+      "QBER": 0.1875,
+      "Measurement_entropy": 0.999418,
+      "Signal_detection_rate": 0.629167,
+      "Decoy_detection_rate": 0.635626,
+      "Sifted_Key_Length": 352
+    },
+    {
+      "label": "trojan_horse_attack",
+      "QBER": 0.199438,
+      "Measurement_entropy": 0.999431,
+      "Signal_detection_rate": 0.601667,
+      "Decoy_detection_rate": 0.561513,
+      "Sifted_Key_Length": 356
+    },
+    {
+      "label": "trojan_horse_attack",
+      "QBER": 0.17192,
+      "Measurement_entropy": 0.995014,
+      "Signal_detection_rate": 0.588333,
+      "Decoy_detection_rate": 0.532877,
+      "Sifted_Key_Length": 349
+    },
+    {
+      "label": "trojan_horse_attack",
+      "QBER": 0.224,
+      "Measurement_entropy": 0.999133,
+      "Signal_detection_rate": 0.613333,
+      "Decoy_detection_rate": 0.62042,
+      "Sifted_Key_Length": 375
+    },
+    {
+      "label": "trojan_horse_attack",
+      "QBER": 0.209974,
+      "Measurement_entropy": 0.999955,
+      "Signal_detection_rate": 0.6225,
+      "Decoy_detection_rate": 0.593258,
+      "Sifted_Key_Length": 381
+    },
+    {
+      "label": "trojan_horse_attack",
+      "QBER": 0.207447,
+      "Measurement_entropy": 0.999,
+      "Signal_detection_rate": 0.605833,
+      "Decoy_detection_rate": 0.565658,
+      "Sifted_Key_Length": 376
+    },
+    {
+      "label": "trojan_horse_attack",
+      "QBER": 0.209809,
+      "Measurement_entropy": 0.998795,
+      "Signal_detection_rate": 0.599167,
+      "Decoy_detection_rate": 0.589215,
+      "Sifted_Key_Length": 367
+    },
+    {
+      "label": "trojan_horse_attack",
+      "QBER": 0.196532,
+      "Measurement_entropy": 0.999132,
+      "Signal_detection_rate": 0.5825,
+      "Decoy_detection_rate": 0.605563,
+      "Sifted_Key_Length": 346
+    },
+    {
+      "label": "trojan_horse_attack",
+      "QBER": 0.220472,
+      "Measurement_entropy": 0.99916,
+      "Signal_detection_rate": 0.601667,
+      "Decoy_detection_rate": 0.570116,
+      "Sifted_Key_Length": 381
+    },
+    {
+      "label": "trojan_horse_attack",
+      "QBER": 0.179894,
+      "Measurement_entropy": 0.99798,
+      "Signal_detection_rate": 0.608333,
+      "Decoy_detection_rate": 0.599404,
+      "Sifted_Key_Length": 378
+    },
+    {
+      "label": "wavelength_dependent_trojan_attack",
+      "QBER": 0.195205,
+      "Measurement_entropy": 0.998781,
+      "Signal_detection_rate": 0.523333,
+      "Decoy_detection_rate": 0.520764,
+      "Sifted_Key_Length": 292
+    },
+    {
+      "label": "wavelength_dependent_trojan_attack",
+      "QBER": 0.177994,
+      "Measurement_entropy": 0.999811,
+      "Signal_detection_rate": 0.519167,
+      "Decoy_detection_rate": 0.478924,
+      "Sifted_Key_Length": 309
+    },
+    {
+      "label": "wavelength_dependent_trojan_attack",
+      "QBER": 0.21978,
+      "Measurement_entropy": 0.999216,
+      "Signal_detection_rate": 0.501667,
+      "Decoy_detection_rate": 0.505235,
+      "Sifted_Key_Length": 273
+    },
+    {
+      "label": "wavelength_dependent_trojan_attack",
+      "QBER": 0.212025,
+      "Measurement_entropy": 0.997109,
+      "Signal_detection_rate": 0.515,
+      "Decoy_detection_rate": 0.496721,
+      "Sifted_Key_Length": 316
+    },
+    {
+      "label": "wavelength_dependent_trojan_attack",
+      "QBER": 0.185065,
+      "Measurement_entropy": 0.999726,
+      "Signal_detection_rate": 0.5175,
+      "Decoy_detection_rate": 0.470524,
+      "Sifted_Key_Length": 308
+    },
+    {
+      "label": "wavelength_dependent_trojan_attack",
+      "QBER": 0.229508,
+      "Measurement_entropy": 0.999062,
+      "Signal_detection_rate": 0.501667,
+      "Decoy_detection_rate": 0.50212,
+      "Sifted_Key_Length": 305
+    },
+    {
+      "label": "wavelength_dependent_trojan_attack",
+      "QBER": 0.247525,
+      "Measurement_entropy": 0.998231,
+      "Signal_detection_rate": 0.511667,
+      "Decoy_detection_rate": 0.479901,
+      "Sifted_Key_Length": 303
+    },
+    {
+      "label": "wavelength_dependent_trojan_attack",
+      "QBER": 0.185811,
+      "Measurement_entropy": 1,
+      "Signal_detection_rate": 0.511667,
+      "Decoy_detection_rate": 0.489546,
+      "Sifted_Key_Length": 296
+    },
+    {
+      "label": "wavelength_dependent_trojan_attack",
+      "QBER": 0.217993,
+      "Measurement_entropy": 0.991684,
+      "Signal_detection_rate": 0.51,
+      "Decoy_detection_rate": 0.470188,
+      "Sifted_Key_Length": 289
+    },
+    {
+      "label": "wavelength_dependent_trojan_attack",
+      "QBER": 0.230241,
+      "Measurement_entropy": 0.993781,
+      "Signal_detection_rate": 0.503333,
+      "Decoy_detection_rate": 0.487413,
+      "Sifted_Key_Length": 291
+    },
+    {
+      "label": "wavelength_dependent_trojan_attack",
+      "QBER": 0.228477,
+      "Measurement_entropy": 0.999968,
+      "Signal_detection_rate": 0.52,
+      "Decoy_detection_rate": 0.48842,
+      "Sifted_Key_Length": 302
+    },
+    {
+      "label": "wavelength_dependent_trojan_attack",
+      "QBER": 0.25614,
+      "Measurement_entropy": 0.999565,
+      "Signal_detection_rate": 0.493333,
+      "Decoy_detection_rate": 0.465257,
+      "Sifted_Key_Length": 285
+    },
+    {
+      "label": "wavelength_dependent_trojan_attack",
+      "QBER": 0.195364,
+      "Measurement_entropy": 0.999873,
+      "Signal_detection_rate": 0.5075,
+      "Decoy_detection_rate": 0.482601,
+      "Sifted_Key_Length": 302
+    },
+    {
+      "label": "wavelength_dependent_trojan_attack",
+      "QBER": 0.20202,
+      "Measurement_entropy": 0.997046,
+      "Signal_detection_rate": 0.495833,
+      "Decoy_detection_rate": 0.476248,
+      "Sifted_Key_Length": 297
+    },
+    {
+      "label": "wavelength_dependent_trojan_attack",
+      "QBER": 0.207483,
+      "Measurement_entropy": 0.993447,
+      "Signal_detection_rate": 0.485833,
+      "Decoy_detection_rate": 0.444448,
+      "Sifted_Key_Length": 294
+    },
+    {
+      "label": "wavelength_dependent_trojan_attack",
+      "QBER": 0.203762,
+      "Measurement_entropy": 0.999993,
+      "Signal_detection_rate": 0.509167,
+      "Decoy_detection_rate": 0.487801,
+      "Sifted_Key_Length": 319
+    },
+    {
+      "label": "wavelength_dependent_trojan_attack",
+      "QBER": 0.196774,
+      "Measurement_entropy": 0.998919,
+      "Signal_detection_rate": 0.521667,
+      "Decoy_detection_rate": 0.492809,
+      "Sifted_Key_Length": 310
+    },
+    {
+      "label": "wavelength_dependent_trojan_attack",
+      "QBER": 0.240924,
+      "Measurement_entropy": 0.997728,
+      "Signal_detection_rate": 0.51,
+      "Decoy_detection_rate": 0.46005,
+      "Sifted_Key_Length": 303
+    },
+    {
+      "label": "wavelength_dependent_trojan_attack",
+      "QBER": 0.22327,
+      "Measurement_entropy": 0.999886,
+      "Signal_detection_rate": 0.548333,
+      "Decoy_detection_rate": 0.526399,
+      "Sifted_Key_Length": 318
+    },
+    {
+      "label": "wavelength_dependent_trojan_attack",
+      "QBER": 0.217082,
+      "Measurement_entropy": 0.998894,
+      "Signal_detection_rate": 0.490833,
+      "Decoy_detection_rate": 0.447979,
+      "Sifted_Key_Length": 281
+    },
+    {
+      "label": "wavelength_dependent_trojan_attack",
+      "QBER": 0.2149,
+      "Measurement_entropy": 0.999283,
+      "Signal_detection_rate": 0.5425,
+      "Decoy_detection_rate": 0.565753,
+      "Sifted_Key_Length": 349
+    },
+    {
+      "label": "wavelength_dependent_trojan_attack",
+      "QBER": 0.204778,
+      "Measurement_entropy": 0.988466,
+      "Signal_detection_rate": 0.5,
+      "Decoy_detection_rate": 0.511916,
+      "Sifted_Key_Length": 293
+    },
+    {
+      "label": "wavelength_dependent_trojan_attack",
+      "QBER": 0.235484,
+      "Measurement_entropy": 0.995672,
+      "Signal_detection_rate": 0.526667,
+      "Decoy_detection_rate": 0.528818,
+      "Sifted_Key_Length": 310
+    },
+    {
+      "label": "wavelength_dependent_trojan_attack",
+      "QBER": 0.215873,
+      "Measurement_entropy": 0.997374,
+      "Signal_detection_rate": 0.503333,
+      "Decoy_detection_rate": 0.478697,
+      "Sifted_Key_Length": 315
+    },
+    {
+      "label": "wavelength_dependent_trojan_attack",
+      "QBER": 0.215947,
+      "Measurement_entropy": 0.999355,
+      "Signal_detection_rate": 0.520833,
+      "Decoy_detection_rate": 0.495945,
+      "Sifted_Key_Length": 301
+    }
+  ]
+}

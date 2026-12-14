@@ -1,4 +1,3 @@
-import { useMemo } from 'react'
 import {
   DEMO_ALERT_QBER,
   securityExplanation,
@@ -8,39 +7,32 @@ import {
 
 interface Props {
   result: SimulationResult | null
+  onRunSimulation?: () => void
 }
 
-function KeyGenerationLab({ result }: Props) {
-  const sampleIndices = useMemo(() => {
-    if (!result) return []
-
-    const indices = result.siftedKey.map((_, index) => index)
-
-    for (let i = indices.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1))
-      ;[indices[i], indices[j]] = [indices[j], indices[i]]
-    }
-
-    const sampleSize = Math.ceil(indices.length * 0.25)
-    return indices.slice(0, sampleSize).sort((a, b) => a - b)
-  }, [result])
-
+function KeyGenerationLab({ result, onRunSimulation }: Props) {
   if (!result) {
     return (
       <section className="key-lab" id="process">
-        <p className="tag">Process · Sifting</p>
+        <p className="tag">PROCESS · BASIS SIFTING</p>
         <h2>Sifted Key Laboratory</h2>
         <p>
-          Run a BB84 simulation to generate Alice and Bob’s
-          measurement data.
+          Run a BB84 simulation to watch Alice and Bob compare measurement bases,
+          discard mismatched positions, and sacrifice a random check sample.
         </p>
         <div className="key-empty">
-          Waiting for photon transmission...
+          <p>Waiting for photon transmission...</p>
+          {onRunSimulation && (
+            <button type="button" className="simulate" onClick={onRunSimulation}>
+              Run BB84 Simulation →
+            </button>
+          )}
         </div>
       </section>
     )
   }
 
+  const sampleIndices = result.sampleIndices
   const sampleErrors = sampleIndices.filter(
     index => result.siftedKey[index] !== result.bobKey[index]
   ).length
@@ -57,16 +49,13 @@ function KeyGenerationLab({ result }: Props) {
 
   return (
     <section className="key-lab">
-
       <div className="lab-heading">
-        <p className="tag">Process · Sifting</p>
+        <p className="tag">PROCESS · BASIS SIFTING</p>
         <h2>Sifted Key Laboratory</h2>
         <p>
-          Alice and Bob compare measurement bases in public,
-          keep matching positions, and look at a random sample
-          of bits. The accept/reject line uses the same rule
-          as the simulator: full sifted QBER against a 15%
-          demonstration alert, not this sample alone.
+          Alice and Bob announce their basis choices in public (never their bit values),
+          keep matching positions, and publicly sacrifice a random 25% check sample to
+          estimate QBER. Revealed sample bits are permanently discarded before error correction.
         </p>
       </div>
 
@@ -75,8 +64,7 @@ function KeyGenerationLab({ result }: Props) {
         <div>
           <h3>Basis reconciliation</h3>
           <p>
-            They announce “I used + or × here,” never the secret
-            bit values. Positions with different bases are thrown away.
+            Positions where Alice and Bob chose different bases (+ vs ×) are thrown away.
           </p>
         </div>
       </div>
@@ -87,14 +75,16 @@ function KeyGenerationLab({ result }: Props) {
           <strong>{result.photons.length}</strong>
         </div>
         <div>
-          <span>Matching bases</span>
+          <span>Matching bases (Sifted)</span>
           <strong>{result.siftedPhotons}</strong>
         </div>
         <div>
-          <span>Discarded measurements</span>
-          <strong>
-            {result.photons.length - result.siftedPhotons}
-          </strong>
+          <span>Sample bits sacrificed</span>
+          <strong>{sampleIndices.length}</strong>
+        </div>
+        <div>
+          <span>Private bits kept for EC</span>
+          <strong>{result.remainingAliceKey.length}</strong>
         </div>
       </div>
 
@@ -103,37 +93,31 @@ function KeyGenerationLab({ result }: Props) {
         <div>
           <h3>Sifted key extraction</h3>
           <p>
-            Only measurements made using matching bases
-            are retained.
+            Full sifted bit strings before sample removal (mismatches indicate interference or noise).
           </p>
         </div>
       </div>
 
       <div className="key-display">
         <div className="key-person">
-          <h4>Alice’s sifted key</h4>
-          <div className="bit-string">
-            {bitString(result.siftedKey)}
-          </div>
+          <h4>Alice’s sifted key ({result.siftedKey.length} bits)</h4>
+          <div className="bit-string">{bitString(result.siftedKey)}</div>
         </div>
 
         <div className="key-person">
-          <h4>Bob’s sifted key</h4>
-          <div className="bit-string">
-            {bitString(result.bobKey)}
-          </div>
+          <h4>Bob’s sifted key ({result.bobKey.length} bits)</h4>
+          <div className="bit-string">{bitString(result.bobKey)}</div>
         </div>
       </div>
 
       <div className="key-step">
         <span className="step-number">03</span>
         <div>
-          <h3>Sample error estimate</h3>
+          <h3>Public sample check (discarded afterwards)</h3>
           <p>
-            A randomly selected portion of the sifted bits
-            is compared in public. Those revealed bits must
-            not be kept as secret key. This sample is a teaching
-            sketch; the dashboard verdict uses the full sifted QBER.
+            Alice and Bob compare {sampleIndices.length} random sifted positions in public.
+            Because Eve could read those public announcements, these bits are removed,
+            leaving <strong>{result.remainingAliceKey.length} private bits</strong> for Error Correction.
           </p>
         </div>
       </div>
@@ -161,10 +145,10 @@ function KeyGenerationLab({ result }: Props) {
         <table className="sample-table">
           <thead>
             <tr>
-              <th>Position</th>
+              <th>Sifted Index</th>
               <th>Alice</th>
               <th>Bob</th>
-              <th>Comparison</th>
+              <th>Outcome</th>
             </tr>
           </thead>
           <tbody>
@@ -179,10 +163,8 @@ function KeyGenerationLab({ result }: Props) {
                   <td>{aliceBit}</td>
                   <td>{bobBit}</td>
                   <td>
-                    <span className={
-                      match ? 'sample-match' : 'sample-error'
-                    }>
-                      {match ? 'MATCH' : 'ERROR'}
+                    <span className={match ? 'sample-match' : 'sample-error'}>
+                      {match ? 'MATCH (DISCARDED)' : 'ERROR (DISCARDED)'}
                     </span>
                   </td>
                 </tr>
@@ -195,33 +177,17 @@ function KeyGenerationLab({ result }: Props) {
       <div className="key-step">
         <span className="step-number">04</span>
         <div>
-          <h3>Simulator security decision</h3>
+          <h3>QBER gate decision</h3>
           <p>
-            Same rule as Inspect: {DEMO_ALERT_QBER}% demonstration
-            alert on the full sifted key, with at least 8 kept bits
-            when Eve is on.
+            Evaluated against the {DEMO_ALERT_QBER}% demonstration alert threshold (minimum 8 sifted bits when Eve is active).
           </p>
         </div>
       </div>
 
-      <div className={`key-decision ${
-        accepted ? 'key-accepted' : 'key-rejected'
-      }`}>
+      <div className={`key-decision ${accepted ? 'key-accepted' : 'key-rejected'}`}>
         <h3>{securityHeadline(result.securityStatus)}</h3>
         <p>{securityExplanation(result.securityStatus)}</p>
       </div>
-
-      <div className="privacy-note">
-        <h4>What happens next?</h4>
-        <p>
-          In a complete BB84 implementation, Alice and Bob
-          also perform authenticated error correction and
-          privacy amplification. The remaining key must not
-          be treated as secure merely because this demonstration
-          did not raise an alert.
-        </p>
-      </div>
-
     </section>
   )
 }
